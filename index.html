@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>misitioenmexico</title>
+    <title>misitioenmexico | Servicios e información de México</title>
+    <meta name="description" content="misitioenmexico: servicios, productos e información de México por estado, disponibles para todo el público.">
     <link href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/2/atlas.min.css"
           rel="stylesheet" />
     <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
@@ -25,7 +26,7 @@
   height:100%;
   background-color:#fff;
   margin: -5px -8px;
-  position: elastic;
+  position: relative;
   overflow-y: auto;
   }
 
@@ -75,7 +76,7 @@
 
 
 .mx-content {
-  margin-left:;
+  margin-left: 0;
   
   
 }
@@ -125,8 +126,8 @@ div.scrollmenu a:hover {
 
 .mx-container{
   clear: both;
-  width: 300px;
-  margin: -500px 200px 210px 15px;
+  max-width: 640px; width: calc(100% - 32px);
+  margin: 16px auto;
   padding: 10px 10px 10px 10px;
   text-align: center;
   
@@ -145,16 +146,17 @@ div.scrollmenu a:hover {
   <h1><a href="./index.html">misitioenmexico</a></h1>
 </div>
 
-<div class="scrollmenu">
+<nav class="scrollmenu" aria-label="Principal">
   <a href="./noticieros.html">Noticieros</a>
-  <a href="./servicioalcliente.html">Atencion Telefonica</a>
+  <a href="./servicioalcliente.html">Atención Telefónica</a>
   <a href="./geolocalizador.html">Herramientas</a>
   <a href="./centrospenitenciarios.html">Centros Penitenciarios</a>
   <a href="https://www.gob.mx/">Gobierno</a>
-</div>
+</nav>
 </div>
 
-<div id="mynetwork"></div>
+<div id="mynetwork" role="img" aria-label="Red interactiva de estados de México"></div>
+<nav aria-label="Estados de México"><h2>Estados</h2><ul><li><a href="./aguascalientes.html">Aguascalientes</a></li><li><a href="./bajacalifornia.html">Baja California</a></li><li><a href="./bajacaliforniasur.html">Baja California Sur</a></li><li><a href="./campeche.html">Campeche</a></li><li><a href="./chiapas.html">Chiapas</a></li><li><a href="./chihuahua.html">Chihuahua</a></li><li><a href="./ciudaddemexico.html">Ciudad de México</a></li><li><a href="./coahuiladezaragoza.html">Coahuila de Zaragoza</a></li><li><a href="./colima.html">Colima</a></li><li><a href="./durango.html">Durango</a></li><li><a href="./estadodemexico.html">Estado de México</a></li><li><a href="./guanajuato.html">Guanajuato</a></li><li><a href="./guerrero.html">Guerrero</a></li><li><a href="./estadodehidalgo.html">Hidalgo</a></li><li><a href="./jalisco.html">Jalisco</a></li><li><a href="./michoacan.html">Michoacán</a></li><li><a href="./morelos.html">Morelos</a></li><li><a href="./nayarit.html">Nayarit</a></li><li><a href="./nuevoleon.html">Nuevo León</a></li><li><a href="./oaxaca.html">Oaxaca</a></li><li><a href="./puebla.html">Puebla</a></li><li><a href="./queretaro.html">Querétaro</a></li><li><a href="./quintanaroo.html">Quintana Roo</a></li><li><a href="./sanluispotosi.html">San Luis Potosí</a></li><li><a href="./sinaloa.html">Sinaloa</a></li><li><a href="./sonora.html">Sonora</a></li><li><a href="./tabasco.html">Tabasco</a></li><li><a href="./tamaulipas.html">Tamaulipas</a></li><li><a href="./tlaxcala.html">Tlaxcala</a></li><li><a href="./veracruz.html">Veracruz</a></li><li><a href="./yucatan.html">Yucatán</a></li><li><a href="./zacatecas.html">Zacatecas</a></li></ul></nav>
 <div class="mx-container">
 
 
@@ -270,12 +272,13 @@ var edges = new vis.DataSet([
 
 
     <div id="myMap"
-         style="position:relative;width:387px;min-width:290px;height:400px;"></div>
+         style="position:relative;width:100%;max-width:640px;height:400px;margin:16px auto;"></div>
 
     <script>
         let map;
 
         function initMap() {
+            if (!window.atlas) return;
             // Create the map.
             map = new atlas.Map('myMap', {
                 center: [-94.921875,21.77990534252963],
@@ -283,7 +286,7 @@ var edges = new vis.DataSet([
                 view: 'Auto',
                 authOptions: {
                     authType: 'subscriptionKey',
-                    subscriptionKey: '35t-hsAMcragzjbqAFxSo9aeyAPLqneR-hYrhkE1iEg'
+                    subscriptionKey: '' // TODO: set a restricted Azure Maps key; the previous key was exposed in this public repo and should be rotated
                 }
             });
 
