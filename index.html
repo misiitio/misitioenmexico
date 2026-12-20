@@ -134,7 +134,14 @@ div.scrollmenu a:hover {
 }
 
 
-    </style>
+    
+/* Mobile banner/menu overlap fix */
+body{margin:0}
+.mx-teal{background-color:#009688}
+.mx-teal h1{margin:0}
+.mx-teal a{display:block;width:auto;height:auto;margin:0;padding:28px 16px;box-sizing:border-box}
+@media (max-width:700px){.mx-sidebar{position:static;width:100%!important;height:auto;margin:0}.mx-content{margin-left:0!important}.mx-teal a{padding:20px 12px;font-size:28px;text-align:center}}
+</style>
 </head>
 <body onload="initMap()">
 
