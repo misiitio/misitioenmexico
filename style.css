@@ -215,3 +215,58 @@ body{margin:0}
   .mx-teal a{padding:20px 12px;font-size:28px;text-align:center}
   .mx-container{display:block}
 }
+
+/* Responsive layout: adapts to mobile, tablet and desktop */
+html{width:100%;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;overflow-x:clip;margin:0;line-height:1.5;overflow-wrap:break-word}
+*,*::before,*::after{box-sizing:border-box}
+img,video,embed,object{max-width:100%!important;height:auto}
+iframe{max-width:100%!important;width:100%}
+canvas,svg{max-width:100%}
+canvas{height:auto}
+#mynetwork canvas{max-width:none}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+td,th{overflow-wrap:break-word}
+p,li{max-width:75ch}
+input,select,textarea,button{max-width:100%;font:inherit}
+pre{max-width:100%;overflow-x:auto}
+.mx-teal{max-width:100%}
+.mx-teal a{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.2;text-align:center;padding:clamp(18px,4vw,32px) 16px;overflow-wrap:anywhere}
+.mx-sidebar{position:relative;float:left;width:min(25%,280px)!important;height:auto;min-height:100vh;margin:0;overflow-x:hidden;overflow-y:auto}
+.mx-sidebar>a,.mx-bar-item{display:flex;align-items:center;min-height:44px;padding:10px 16px}
+body:has(>.mx-sidebar)>.mx-content,body>div[style*="margin-left"]{margin-left:min(27%,300px)!important;padding-right:clamp(8px,2vw,24px)}
+.mx-container{display:block;width:auto;max-width:900px;margin:16px auto;padding:clamp(10px,2.5vw,24px)}
+.mx-container table{margin-inline:auto}
+.mx-container canvas{width:min(175px,60vw)}
+div[id^="cont_"]{max-width:100%;overflow:hidden;margin-inline:auto}
+div[id^="cont_"] table,div[id^="cont_"] div{max-width:100%!important}
+.scrollmenu,div.scrollmenu,nav.scrollmenu{display:flex;flex-wrap:wrap;width:100%;max-width:100%;margin:0;padding:0;overflow:visible;white-space:normal}
+.scrollmenu a,div.scrollmenu a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 14px;font-size:1rem;text-align:center;white-space:normal}
+#mynetwork{width:100%!important;max-width:100%;height:clamp(320px,65vh,550px)!important}
+#myMap{width:min(calc(100% - 32px),640px)!important;height:clamp(280px,55vh,400px)!important;margin:16px auto!important}
+#mapa{width:min(210px,100%);height:min(400px,70vh)}
+article{width:min(92%,720px)}
+.compass-container{width:min(250px,80vw)!important;height:auto!important;aspect-ratio:1}
+nav[aria-label="Estados de México"]{max-width:1100px;margin:auto;padding:0 16px}
+nav[aria-label="Estados de México"] ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:4px 16px;padding:0;list-style:none}
+nav[aria-label="Estados de México"] a{display:flex;align-items:center;min-height:44px;padding:8px}
+@media (max-width:1024px){
+  .mx-sidebar{width:min(30%,240px)!important}
+  body:has(>.mx-sidebar)>.mx-content,body>div[style*="margin-left"]{margin-left:min(32%,256px)!important}
+}
+@media (max-width:700px){
+  .mx-sidebar{float:none;position:static;width:100%!important;min-height:0;height:auto}
+  body:has(>.mx-sidebar)>.mx-content,body>div[style*="margin-left"],.mx-content{margin-left:0!important;padding-right:0}
+  .mx-container{margin:8px auto;padding:12px}
+  .scrollmenu a,div.scrollmenu a{flex-basis:calc(50% - 1px)}
+  input,select,textarea{font-size:16px}
+  iframe{height:min(70vh,600px)}
+}
+@media (max-width:380px){
+  .scrollmenu a,div.scrollmenu a{flex-basis:100%}
+  .mx-teal a{padding-inline:8px}
+}
+body>.mx-sidebar~div{margin-left:min(27%,300px);padding-right:clamp(8px,2vw,24px)}
+body>.mx-content:has(+.mx-sidebar){margin-left:0!important;padding-right:0}
+@media (max-width:1024px){body>.mx-sidebar~div{margin-left:min(32%,256px)}}
+@media (max-width:700px){body>.mx-sidebar~div{margin-left:0;padding-right:0}}
