@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+<link rel="stylesheet" href="./style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <title>Municipio — misitioenmexico</title>
+    <meta name="description" content="Qué destaca en cada municipio de México: descripción corta, cabecera y clave INEGI en misitioenmexico.">
+    <style>
+      .mx-back{display:inline-block;margin:14px 0;padding:10px 16px;background:#009688;color:#fff!important;text-decoration:none;border-radius:4px;font-weight:bold}
+      .mx-muni{max-width:760px;margin:0 auto;padding:8px 18px 40px}
+      .mx-muni h2{margin:10px 0 4px}
+      .mx-muni .estado{color:#555;margin:0 0 14px}
+      .mx-muni .desc{font-size:1.12em;line-height:1.55}
+      .mx-muni .datos{background:#f1f1f1;border-radius:6px;padding:12px 16px;line-height:1.7}
+      .mx-muni .fuente{font-size:.88em;color:#555;line-height:1.5}
+      .mx-muni input{width:100%;box-sizing:border-box;padding:11px;font-size:1em;margin:8px 0}
+      .mx-muni .resultado{display:block;padding:9px 4px;border-bottom:1px solid #ddd;text-decoration:none}
+    </style>
+  </head>
+  <body>
+
+<div class="mx-teal">
+  <h1><a href="./index.html">misitioenmexico</a></h1>
+</div>
+
+<div class="mx-container mx-muni">
+  <a class="mx-back" id="back-top" href="./index.html">← Regresar</a>
+  <h2 id="nombre">Municipio</h2>
+  <p class="estado" id="estado"></p>
+  <p class="desc" id="descripcion">Cargando…</p>
+  <p class="datos" id="datos"></p>
+  <p class="fuente" id="fuente"></p>
+
+  <h3>Buscar otro municipio de este estado</h3>
+  <input id="busca" type="text" placeholder="Busca un municipio o algo que destaque..">
+  <div id="resultados"></div>
+
+  <a class="mx-back" id="back-bottom" href="./index.html">← Regresar</a>
+</div>
+
+<script>
+(function(){
+  var clave=(new URLSearchParams(location.search).get('clave')||'').replace(/\D/g,'');
+  var nombre=document.getElementById('nombre'),estado=document.getElementById('estado'),
+      desc=document.getElementById('descripcion'),datos=document.getElementById('datos'),
+      fuente=document.getElementById('fuente');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  if(!/^\d{5}$/.test(clave)){desc.textContent='Elige un municipio desde la lista de su estado.';return;}
+  var sc=document.createElement('script');
+  sc.src='./municipios-data/'+clave.slice(0,2)+'.js?v=1';
+  sc.onload=function(){
+    var m=(window.MUNICIPIOS||{})[clave];
+    if(!m){desc.textContent='No se encontró ese municipio.';return;}
+    var name=m[0],state=m[1],list=m[2],description=m[3],source=m[4],capital=m[5];
+    document.title=name+', '+state+' — misitioenmexico';
+    var meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',description);
+    nombre.textContent=name;
+    estado.textContent=(clave.slice(0,2)==='09'?'Alcaldía':'Municipio')+' de '+state;
+    desc.textContent=description;
+    datos.innerHTML='<strong>Clave INEGI:</strong> '+clave+(capital?'<br><strong>Cabecera:</strong> '+capital:'');
+    fuente.innerHTML='Descripción corta elaborada con datos del <a href="https://www.inegi.org.mx/app/ageeml" target="_blank" rel="noopener">INEGI</a> y de <a href="'+source+'" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA), resumida para esta página.';
+    ['back-top','back-bottom'].forEach(function(id){
+      var a=document.getElementById(id);a.href='./'+list;a.textContent='← Regresar a Municipios de '+state;
+    });
+    var busca=document.getElementById('busca'),res=document.getElementById('resultados');
+    busca.addEventListener('input',function(){
+      var q=norm(busca.value.trim());res.innerHTML='';
+      if(q.length<2)return;
+      var shown=0;
+      Object.keys(window.MUNICIPIOS).forEach(function(k){
+        if(shown>=25||k===clave)return;
+        var it=window.MUNICIPIOS[k];
+        if(norm(it[0]+' '+it[3]).indexOf(q)>-1){
+          var a=document.createElement('a');a.className='resultado';
+          a.href='./municipio.html?clave='+k;a.textContent=it[0];
+          res.appendChild(a);shown++;
+        }
+      });
+    });
+  };
+  sc.onerror=function(){desc.textContent='No se pudo cargar la descripción. Revisa tu conexión e inténtalo otra vez.';};
+  document.head.appendChild(sc);
+})();
+</script>
+</body>
+</html>
