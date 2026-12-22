@@ -346,23 +346,38 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 <h3>Dólar a peso mexicano (USD/MXN)</h3>
 <p id="usdMxn" style="font-size:1.9rem;font-weight:bold;margin:8px 0">1 USD = … MXN</p>
 <p id="usdMxnFecha" style="margin:4px 0">Cargando tipo de cambio…</p>
+<h4>Convertidor de peso mexicano</h4>
+<p style="margin:4px 0"><label>Cantidad <input id="convAmount" type="number" inputmode="decimal" value="100" min="0" style="width:110px;font-size:1rem"></label>
+<label>Moneda <select id="convCurrency" style="font-size:1rem"><option value="USD">Dólar (USD)</option></select></label></p>
+<p id="convResult" style="margin:4px 0;font-weight:bold">Cargando convertidor…</p>
 <canvas id="usdMxnChart" width="640" height="220" style="width:100%;max-width:640px;height:auto;background:#111;border:1px solid #444" aria-label="Gráfica USD MXN últimos 30 días"></canvas>
 <p id="usdMxnStats" style="margin:4px 0"></p>
 <p id="usdMxnConv" style="margin:4px 0"></p>
 <p style="margin:4px 0;font-size:.9rem">Últimos 30 días. <a href="https://www.banxico.org.mx/tipcamb/main.do?page=tip&amp;idioma=sp" target="_blank" rel="nofollow">Tipo de cambio en Banxico</a></p>
 <script>
 (function(){
-  var names={USD:"Dólar (USD)",EUR:"Euro (EUR)",GBP:"Libra (GBP)",JPY:"Yen (JPY)",CAD:"Dólar canadiense (CAD)",AUD:"Dólar australiano (AUD)",CHF:"Franco suizo (CHF)"};
+  var names={USD:"Dólar (USD)",EUR:"Euro (EUR)",GBP:"Libra (GBP)",JPY:"Yen (JPY)",CNY:"Yuan (CNY)",KRW:"Won (KRW)",INR:"Rupia (INR)",BRL:"Real brasileño (BRL)",ARS:"Peso argentino (ARS)",COP:"Peso colombiano (COP)",CLP:"Peso chileno (CLP)",PEN:"Sol peruano (PEN)",CAD:"Dólar canadiense (CAD)",AUD:"Dólar australiano (AUD)",CHF:"Franco suizo (CHF)",SEK:"Corona sueca (SEK)",NOK:"Corona noruega (NOK)",DKK:"Corona danesa (DKK)",PLN:"Zloty (PLN)",CZK:"Corona checa (CZK)",HUF:"Forinto (HUF)",TRY:"Lira turca (TRY)",ZAR:"Rand (ZAR)",ILS:"Séquel (ILS)",AED:"Dírham (AED)",THB:"Baht (THB)",SGD:"Dólar de Singapur (SGD)",HKD:"Dólar de Hong Kong (HKD)",NZD:"Dólar neozelandés (NZD)",PHP:"Peso filipino (PHP)",IDR:"Rupia indonesia (IDR)",MYR:"Ringgit (MYR)",RUB:"Rublo (RUB)",UAH:"Grivna (UAH)",GTQ:"Quetzal (GTQ)",CRC:"Colón (CRC)",DOP:"Peso dominicano (DOP)",UYU:"Peso uruguayo (UYU)",PYG:"Guaraní (PYG)",BOB:"Boliviano (BOB)"};
   function show(mxn,rates,date,source){
     document.getElementById("usdMxn").textContent="1 USD = "+mxn.toFixed(4)+" MXN";
     document.getElementById("usdMxnFecha").textContent="Tipo de cambio del "+date+" ("+source+").";
     var rows="";
-    ["USD","EUR","GBP","CAD","AUD","CHF","JPY"].forEach(function(c){
+    ["USD","EUR","GBP","JPY","CNY","CAD","AUD","CHF","BRL","ARS","COP","CLP","PEN","GTQ","CRC","DOP","UYU","PYG","BOB","KRW","INR","SEK","NOK","DKK","PLN","CZK","HUF","TRY","ZAR","ILS","AED","THB","SGD","HKD","NZD","PHP","IDR","MYR","RUB","UAH"].forEach(function(c){
       var per=c==="USD"?mxn:mxn/rates[c];
-      if(isFinite(per)) rows+="<tr><td>"+names[c]+"</td><td>"+per.toFixed(c==="JPY"?4:2)+" MXN</td></tr>";
+      if(isFinite(per)) rows+="<tr><td>"+names[c]+"</td><td>"+(per<0.01?per.toFixed(6):per<1?per.toFixed(4):per.toFixed(2))+" MXN</td></tr>";
     });
     var t=document.getElementById("monedasMxn"); if(t&&rows) t.innerHTML=rows;
     document.getElementById("usdMxnConv").textContent=[1,5,10,20,50,100].map(function(n){return n+" USD = "+(n*mxn).toFixed(2)+" MXN"}).join(" · ");
+    var sel=document.getElementById("convCurrency"), amt=document.getElementById("convAmount"), out=document.getElementById("convResult");
+    if(sel&&amt&&out){
+      var keep=sel.value||"USD"; sel.innerHTML="";
+      Object.keys(names).forEach(function(c){ if(c==="USD"||rates[c]){var o=document.createElement("option");o.value=c;o.textContent=names[c];sel.appendChild(o);} });
+      sel.value=rates[keep]||keep==="USD"?keep:"USD";
+      var calc=function(){
+        var n=parseFloat(amt.value)||0, c=sel.value, per=c==="USD"?mxn:mxn/rates[c];
+        out.textContent=n+" "+c+" = "+(n*per).toFixed(2)+" MXN · "+n+" MXN = "+(per?(n/per).toFixed(per<0.01?2:4):"—")+" "+c;
+      };
+      amt.oninput=calc; sel.onchange=calc; calc();
+    }
   }
   function getJson(url){
     var ctl=("AbortController" in window)?new AbortController():null;
@@ -373,11 +388,11 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
       return r.json();
     });
   }
-  getJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=MXN,EUR,GBP,JPY,CAD,AUD,CHF")
-   .then(function(d){show(d.rates.MXN,d.rates,d.date,"Banco Central Europeo, vía Frankfurter")})
+  getJson("https://open.er-api.com/v6/latest/USD")
+   .then(function(d){show(d.rates.MXN,d.rates,(d.time_last_update_utc||"").slice(0,16),"ExchangeRate-API")})
    .catch(function(){
-     return getJson("https://open.er-api.com/v6/latest/USD").then(function(d){
-       show(d.rates.MXN,d.rates,(d.time_last_update_utc||"").slice(0,16),"ExchangeRate-API");
+     return getJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=MXN,EUR,GBP,JPY,CNY,KRW,INR,BRL,CAD,AUD,CHF,SEK,NOK,DKK,PLN,CZK,HUF,TRY,ZAR,ILS,THB,SGD,HKD,NZD,PHP,IDR,MYR").then(function(d){
+       show(d.rates.MXN,d.rates,d.date,"Banco Central Europeo, vía Frankfurter");
      });
    })
    .catch(function(){
@@ -436,7 +451,8 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 
 
 
-<h3>Monedas internacionales con el Peso Mexicano</h3>
+<h3>Dinero del mundo a peso mexicano</h3>
+<p style="margin:4px 0">Cuántos pesos mexicanos vale 1 unidad de cada moneda.</p>
 
 <table><thead><tr><th>Moneda</th><th>Pesos mexicanos</th></tr></thead><tbody id="monedasMxn"><tr><td>USD/MXN</td><td>…</td></tr></tbody></table><div class="poweredBy" style="font-family: Arial, Helvetica, sans-serif;">Datos del Banco Central Europeo vía <a href="https://frankfurter.dev" target="_blank" rel="nofollow">Frankfurter</a></div>
 
