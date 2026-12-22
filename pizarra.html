@@ -62,7 +62,7 @@
     <p id="status" aria-live="polite"></p>
 
     <canvas id="board" width="1200" height="800" aria-label="Pizarra para pintar con el dedo o el ratón"></canvas>
-    <p class="hint">Pinta con el dedo o el ratón. Con <strong>Pintar con Cricket</strong>, Cricket agrega su trazo en esta misma pizarra. No es en vivo entre dos pantallas: para compartirlo, guarda la imagen y envíala.</p>
+    <p class="hint">Pinta con el dedo o el ratón. Cada vez que tocas <strong>Pintar con Cricket</strong>, Cricket agrega un turno nuevo numerado en esta misma pizarra. No es en vivo entre dos pantallas: para compartirlo, guarda la imagen y envíala.</p>
   </main>
 
   <script>
@@ -72,12 +72,15 @@
       var colorInput = document.getElementById('color');
       var sizeInput = document.getElementById('size');
       var eraserButton = document.getElementById('eraser');
+      var status = document.getElementById('status');
       var colorButtons = Array.prototype.slice.call(document.querySelectorAll('.color'));
       var drawing = false;
       var erasing = false;
       var last = null;
       var history = [];
       var cricketTurn = 0;
+      var cricketSpots = [];
+      var undoToken = 0;
 
       function fillWhite() {
         ctx.fillStyle = '#ffffff';
@@ -85,7 +88,15 @@
       }
 
       function remember() {
-        history.push(canvas.toDataURL('image/png'));
+        // A new action wins over an undo image that is still loading,
+        // so a late undo can never paint over the newest turn.
+        undoToken += 1;
+        history.push({
+          image: canvas.toDataURL('image/png'),
+          cricketTurn: cricketTurn,
+          cricketSpots: cricketSpots.slice(),
+          status: status.textContent
+        });
         if (history.length > 20) history.shift();
       }
 
@@ -165,24 +176,39 @@
 
       document.getElementById('undo').addEventListener('click', function () {
         var previous = history.pop();
-        if (!previous) return;
+        if (!previous) {
+          status.textContent = 'No hay nada para deshacer.';
+          return;
+        }
+        var token = ++undoToken;
         var image = new Image();
         image.onload = function () {
+          if (token !== undoToken) return;
           fillWhite();
           ctx.drawImage(image, 0, 0);
+          cricketTurn = previous.cricketTurn;
+          cricketSpots = previous.cricketSpots.slice();
+          status.textContent = cricketTurn > 0 ?
+            'Deshecho. Cricket va en el turno ' + cricketTurn + '. Tu turno.' :
+            'Deshecho. Tu turno.';
         };
-        image.src = previous;
+        image.src = previous.image;
       });
 
       document.getElementById('clear').addEventListener('click', function () {
         remember();
         fillWhite();
+        cricketTurn = 0;
+        cricketSpots = [];
+        status.textContent = 'Pizarra limpia. Tu turno.';
       });
 
       document.getElementById('cricket').addEventListener('click', function () {
         remember();
         cricketTurn += 1;
 
+        // Find where the person painted, ignoring Cricket's own earlier
+        // marks, so each new turn can land away from both.
         var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
         var painted = 0;
         var sumX = 0;
@@ -190,72 +216,131 @@
         for (var y = 0; y < canvas.height; y += 8) {
           for (var x = 0; x < canvas.width; x += 8) {
             var i = (y * canvas.width + x) * 4;
-            if (pixels[i] < 245 || pixels[i + 1] < 245 || pixels[i + 2] < 245) {
-              painted += 1;
-              sumX += x;
-              sumY += y;
+            if (pixels[i] >= 245 && pixels[i + 1] >= 245 && pixels[i + 2] >= 245) continue;
+            var own = false;
+            for (var s = 0; s < cricketSpots.length; s += 1) {
+              var dx = x - cricketSpots[s].x;
+              var dy = y - cricketSpots[s].y;
+              if (dx * dx + dy * dy < 190 * 190) { own = true; break; }
             }
+            if (own) continue;
+            painted += 1;
+            sumX += x;
+            sumY += y;
           }
         }
+        var userX = painted > 3 ? sumX / painted : canvas.width / 2;
+        var userY = painted > 3 ? sumY / painted : canvas.height / 2;
 
-        var cx = canvas.width * 0.68;
-        var cy = canvas.height * 0.42;
-        if (painted > 3) {
-          cx = sumX / painted < canvas.width / 2 ? canvas.width * 0.72 : canvas.width * 0.28;
-          cy = sumY / painted < canvas.height / 2 ? canvas.height * 0.68 : canvas.height * 0.32;
+        // Pick the candidate spot farthest from Cricket's earlier marks
+        // and from the person's paint. Every click lands somewhere new,
+        // never on top of the last sphere where it looks like nothing
+        // happened.
+        var candidates = [
+          [0.78, 0.70], [0.22, 0.70], [0.78, 0.30], [0.22, 0.30],
+          [0.50, 0.72], [0.50, 0.28], [0.80, 0.50], [0.20, 0.50],
+          [0.50, 0.50]
+        ];
+        var cx = canvas.width * 0.72;
+        var cy = canvas.height * 0.68;
+        var bestScore = -1;
+        candidates.forEach(function (candidate) {
+          var px = canvas.width * candidate[0];
+          var py = canvas.height * candidate[1];
+          var nearest = 600;
+          cricketSpots.forEach(function (spot) {
+            var d = Math.sqrt((px - spot.x) * (px - spot.x) + (py - spot.y) * (py - spot.y));
+            if (d < nearest) nearest = d;
+          });
+          var userDistance = Math.sqrt((px - userX) * (px - userX) + (py - userY) * (py - userY));
+          var score = nearest * 1.6 + userDistance * 0.7;
+          if (score > bestScore) {
+            bestScore = score;
+            cx = px;
+            cy = py;
+          }
+        });
+        // After many turns every candidate is taken; offset in a spiral
+        // so the new mark still does not sit exactly on an old one.
+        if (cricketTurn > candidates.length) {
+          cx += Math.cos(cricketTurn * 2.4) * 70;
+          cy += Math.sin(cricketTurn * 2.4) * 55;
+          cx = Math.max(170, Math.min(canvas.width - 170, cx));
+          cy = Math.max(150, Math.min(canvas.height - 150, cy));
         }
-        cx += ((cricketTurn % 3) - 1) * 55;
-        cy += ((cricketTurn % 2) * 2 - 1) * 35;
-        cx = Math.max(170, Math.min(canvas.width - 170, cx));
-        cy = Math.max(150, Math.min(canvas.height - 150, cy));
 
-        var colors = ['#009688', '#16a34a', '#2563eb', '#9333ea'];
-        var color = colors[(cricketTurn - 1) % colors.length];
-        var radius = 58 + (cricketTurn % 3) * 10;
+        var palettes = [
+          ['#009688', '#a7f3d0', '#064e3b'],
+          ['#9333ea', '#e9d5ff', '#4c1d95'],
+          ['#dc2626', '#fecaca', '#7f1d1d'],
+          ['#2563eb', '#bfdbfe', '#1e3a8a'],
+          ['#f59e0b', '#fde68a', '#78350f'],
+          ['#16a34a', '#bbf7d0', '#14532d']
+        ];
+        var palette = palettes[(cricketTurn - 1) % palettes.length];
+        var color = palette[0];
+        var radius = Math.max(38, 54 - Math.floor((cricketTurn - 1) / 3) * 6);
 
-        if (painted > 3) {
+        var fromX = cricketSpots.length ? cricketSpots[cricketSpots.length - 1].x : userX;
+        var fromY = cricketSpots.length ? cricketSpots[cricketSpots.length - 1].y : userY;
+        if (painted > 3 || cricketSpots.length) {
           ctx.strokeStyle = color;
-          ctx.lineWidth = 5;
+          ctx.lineWidth = 6;
           ctx.lineCap = 'round';
-          ctx.setLineDash([2, 14]);
+          ctx.setLineDash([2, 16]);
           ctx.beginPath();
-          ctx.moveTo(sumX / painted, sumY / painted);
+          ctx.moveTo(fromX, fromY);
           ctx.quadraticCurveTo(canvas.width / 2, canvas.height / 2, cx, cy);
           ctx.stroke();
           ctx.setLineDash([]);
         }
 
         var gradient = ctx.createRadialGradient(cx - radius / 3, cy - radius / 3, 8, cx, cy, radius);
-        gradient.addColorStop(0, '#a7f3d0');
+        gradient.addColorStop(0, palette[1]);
         gradient.addColorStop(0.55, color);
-        gradient.addColorStop(1, '#064e3b');
+        gradient.addColorStop(1, palette[2]);
         ctx.fillStyle = gradient;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
+        ctx.stroke();
 
         ctx.strokeStyle = color;
         ctx.lineWidth = 6;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, radius * 1.65, radius * 0.52, -0.45 + cricketTurn * 0.18, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, radius * 1.65, radius * 0.52, -0.7 + cricketTurn * 0.45, 0, Math.PI * 2);
         ctx.stroke();
 
         for (var n = 0; n < 5; n += 1) {
-          var angle = cricketTurn + n * Math.PI * 2 / 5;
+          var angle = cricketTurn * 1.3 + n * Math.PI * 2 / 5;
           ctx.fillStyle = color;
           ctx.beginPath();
           ctx.arc(cx + Math.cos(angle) * radius * 1.45, cy + Math.sin(angle) * radius * 0.72, 9, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        // The turn number on the mark itself: even a quick glance shows
+        // this click painted something new.
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 40px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(cricketTurn), cx, cy + 2);
         ctx.fillStyle = '#111111';
         ctx.font = '700 34px Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Cricket', cx, cy + radius + 58);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('Cricket ' + cricketTurn, cx, cy + radius + 58);
 
-        document.getElementById('status').textContent = painted > 3 ?
-          'Cricket pintó contigo. Tu turno.' :
-          'Cricket empezó. Ahora pinta tú.';
+        cricketSpots.push({ x: cx, y: cy });
+        status.textContent = cricketTurn > 1 ?
+          'Cricket pintó otra vez. Turno ' + cricketTurn + '. Tu turno.' :
+          (painted > 3 ?
+            'Cricket pintó contigo. Turno 1. Tu turno.' :
+            'Cricket empezó. Turno 1. Ahora pinta tú.');
       });
 
       document.getElementById('save').addEventListener('click', function () {
