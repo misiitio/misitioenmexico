@@ -275,3 +275,8 @@ body>.mx-sidebar~div{margin-left:min(27%,300px);padding-right:clamp(8px,2vw,24px
 body>.mx-content:has(+.mx-sidebar){margin-left:0!important;padding-right:0}
 @media (max-width:1024px){body>.mx-sidebar~div{margin-left:min(32%,256px)}}
 @media (max-width:700px){body>.mx-sidebar~div{margin-left:0;padding-right:0}}
+
+/* Widgets: never wider than the screen */
+iframe{max-width:100%;border:0}
+img,video{max-width:100%;height:auto}
+.mx-container iframe{display:block;margin-inline:auto}
