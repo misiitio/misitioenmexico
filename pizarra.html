@@ -62,7 +62,7 @@
     <p id="status" aria-live="polite"></p>
 
     <canvas id="board" width="1200" height="800" aria-label="Pizarra para pintar con el dedo o el ratón"></canvas>
-    <p class="hint">Pinta con el dedo o el ratón. Cada vez que tocas <strong>Pintar con Cricket</strong>, Cricket agrega un turno nuevo numerado en esta misma pizarra. No es en vivo entre dos pantallas: para compartirlo, guarda la imagen y envíala.</p>
+    <p class="hint">Pinta con el dedo o el ratón. Cada vez que tocas <strong>Pintar con Cricket</strong>, Cricket pinta un trazo pequeño y diferente cada vez — ola, espiral, zigzag, arcos, puntos o su esfera pequeña — con los colores de arriba y el grosor que elegiste. No es en vivo entre dos pantallas: para compartirlo, guarda la imagen y envíala.</p>
   </main>
 
   <script>
@@ -221,7 +221,7 @@
             for (var s = 0; s < cricketSpots.length; s += 1) {
               var dx = x - cricketSpots[s].x;
               var dy = y - cricketSpots[s].y;
-              if (dx * dx + dy * dy < 190 * 190) { own = true; break; }
+              if (dx * dx + dy * dy < 120 * 120) { own = true; break; }
             }
             if (own) continue;
             painted += 1;
@@ -236,11 +236,12 @@
         // and from the person's paint. Every click lands somewhere new,
         // never on top of the last sphere where it looks like nothing
         // happened.
-        var candidates = [
-          [0.78, 0.70], [0.22, 0.70], [0.78, 0.30], [0.22, 0.30],
-          [0.50, 0.72], [0.50, 0.28], [0.80, 0.50], [0.20, 0.50],
-          [0.50, 0.50]
-        ];
+        var candidates = [];
+        [0.16, 0.33, 0.50, 0.67, 0.84].forEach(function (fx) {
+          [0.18, 0.40, 0.62, 0.84].forEach(function (fy) {
+            candidates.push([fx, fy]);
+          });
+        });
         var cx = canvas.width * 0.72;
         var cy = canvas.height * 0.68;
         var bestScore = -1;
@@ -263,31 +264,29 @@
         // After many turns every candidate is taken; offset in a spiral
         // so the new mark still does not sit exactly on an old one.
         if (cricketTurn > candidates.length) {
-          cx += Math.cos(cricketTurn * 2.4) * 70;
-          cy += Math.sin(cricketTurn * 2.4) * 55;
-          cx = Math.max(170, Math.min(canvas.width - 170, cx));
-          cy = Math.max(150, Math.min(canvas.height - 150, cy));
+          cx += Math.cos(cricketTurn * 2.4) * 55;
+          cy += Math.sin(cricketTurn * 2.4) * 42;
+          cx = Math.max(110, Math.min(canvas.width - 110, cx));
+          cy = Math.max(95, Math.min(canvas.height - 95, cy));
         }
 
-        var palettes = [
-          ['#009688', '#a7f3d0', '#064e3b'],
-          ['#9333ea', '#e9d5ff', '#4c1d95'],
-          ['#dc2626', '#fecaca', '#7f1d1d'],
-          ['#2563eb', '#bfdbfe', '#1e3a8a'],
-          ['#f59e0b', '#fde68a', '#78350f'],
-          ['#16a34a', '#bbf7d0', '#14532d']
-        ];
-        var palette = palettes[(cricketTurn - 1) % palettes.length];
-        var color = palette[0];
-        var radius = Math.max(38, 54 - Math.floor((cricketTurn - 1) / 3) * 6);
+        // Cricket paints with the same tools on the board: the color
+        // swatches above, and the Grosor slider sets the stroke width.
+        // Each turn is a different small stroke, not a giant sphere:
+        // wave, spiral, zigzag, arcs, dotted trail, small sphere.
+        var swatches = ['#009688', '#dc2626', '#2563eb', '#16a34a', '#f59e0b', '#9333ea'];
+        var color = swatches[(cricketTurn - 1) % swatches.length];
+        var width = Math.max(4, Math.min(18, Number(sizeInput.value) || 6));
+        var kind = (cricketTurn - 1) % 6;
+        var kindNames = ['una ola', 'una espiral', 'un zigzag', 'unos arcos', 'un camino de puntos', 'una esfera pequeña'];
 
         var fromX = cricketSpots.length ? cricketSpots[cricketSpots.length - 1].x : userX;
         var fromY = cricketSpots.length ? cricketSpots[cricketSpots.length - 1].y : userY;
         if (painted > 3 || cricketSpots.length) {
           ctx.strokeStyle = color;
-          ctx.lineWidth = 6;
+          ctx.lineWidth = 3;
           ctx.lineCap = 'round';
-          ctx.setLineDash([2, 16]);
+          ctx.setLineDash([2, 14]);
           ctx.beginPath();
           ctx.moveTo(fromX, fromY);
           ctx.quadraticCurveTo(canvas.width / 2, canvas.height / 2, cx, cy);
@@ -295,52 +294,85 @@
           ctx.setLineDash([]);
         }
 
-        var gradient = ctx.createRadialGradient(cx - radius / 3, cy - radius / 3, 8, cx, cy, radius);
-        gradient.addColorStop(0, palette[1]);
-        gradient.addColorStop(0.55, color);
-        gradient.addColorStop(1, palette[2]);
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#111111';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
-        ctx.stroke();
-
         ctx.strokeStyle = color;
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, radius * 1.65, radius * 0.52, -0.7 + cricketTurn * 0.45, 0, Math.PI * 2);
-        ctx.stroke();
-
-        for (var n = 0; n < 5; n += 1) {
-          var angle = cricketTurn * 1.3 + n * Math.PI * 2 / 5;
-          ctx.fillStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        var t, px, py;
+        if (kind === 0) { // wave
           ctx.beginPath();
-          ctx.arc(cx + Math.cos(angle) * radius * 1.45, cy + Math.sin(angle) * radius * 0.72, 9, 0, Math.PI * 2);
+          for (t = 0; t <= 1.001; t += 0.05) {
+            px = cx - 85 + t * 170;
+            py = cy + Math.sin(t * Math.PI * 3 + cricketTurn) * 34;
+            if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        } else if (kind === 1) { // spiral
+          ctx.beginPath();
+          for (t = 0; t <= 1.001; t += 0.04) {
+            var a = t * Math.PI * 5 + cricketTurn;
+            px = cx + Math.cos(a) * (8 + t * 58);
+            py = cy + Math.sin(a) * (8 + t * 44);
+            if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        } else if (kind === 2) { // zigzag
+          ctx.beginPath();
+          for (var z = 0; z <= 6; z += 1) {
+            px = cx - 84 + z * 28;
+            py = cy + (z % 2 ? -38 : 38);
+            if (z === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        } else if (kind === 3) { // arcs, three swatch colors
+          for (var r = 0; r < 3; r += 1) {
+            ctx.strokeStyle = swatches[(cricketTurn - 1 + r) % swatches.length];
+            ctx.beginPath();
+            ctx.arc(cx, cy + 34, 66 - r * 20, Math.PI, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = color;
+        } else if (kind === 4) { // dotted trail with nodes
+          for (var d = 0; d < 7; d += 1) {
+            px = cx - 78 + d * 26;
+            py = cy + Math.sin(d * 1.15 + cricketTurn) * 36;
+            ctx.beginPath();
+            ctx.arc(px, py, 7 + (d % 3) * 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else { // small sphere with orbit, Cricket's shape, kept small
+          var radius = 30;
+          var gradient = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, radius);
+          gradient.addColorStop(0, '#a7f3d0');
+          gradient.addColorStop(0.55, '#009688');
+          gradient.addColorStop(1, '#064e3b');
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
           ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(3, width - 2);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, radius * 1.7, radius * 0.55, -0.7 + cricketTurn * 0.45, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = color;
         }
 
-        // The turn number on the mark itself: even a quick glance shows
-        // this click painted something new.
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 40px Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(cricketTurn), cx, cy + 2);
+        // Small turn label under the stroke, so each click is visible
+        // without covering the board.
         ctx.fillStyle = '#111111';
-        ctx.font = '700 34px Arial, sans-serif';
+        ctx.font = '700 24px Arial, sans-serif';
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        ctx.fillText('Cricket ' + cricketTurn, cx, cy + radius + 58);
+        ctx.fillText('Cricket ' + cricketTurn, cx, cy + 78);
 
         cricketSpots.push({ x: cx, y: cy });
         status.textContent = cricketTurn > 1 ?
-          'Cricket pintó otra vez. Turno ' + cricketTurn + '. Tu turno.' :
+          'Cricket pintó ' + kindNames[kind] + '. Turno ' + cricketTurn + '. Tu turno.' :
           (painted > 3 ?
-            'Cricket pintó contigo. Turno 1. Tu turno.' :
-            'Cricket empezó. Turno 1. Ahora pinta tú.');
+            'Cricket pintó ' + kindNames[kind] + ' contigo. Turno 1. Tu turno.' :
+            'Cricket empezó con ' + kindNames[kind] + '. Turno 1. Ahora pinta tú.');
       });
 
       document.getElementById('save').addEventListener('click', function () {
