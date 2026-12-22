@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pizarra | misitioenmexico</title>
+  <meta name="description" content="Pizarra para pintar en misitioenmexico, con colores, borrador y opción para guardar tu dibujo.">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#111;color:#fff;line-height:1.5}
+    header{background:#009688;text-align:center;padding:clamp(18px,4vw,32px) 16px}
+    header a{color:#fff;text-decoration:none;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+    main{width:min(calc(100% - 32px),1000px);margin:16px auto 32px}
+    .back{display:inline-flex;align-items:center;min-height:44px;color:#7dd3fc;font-size:1rem}
+    h1{margin:4px 0 12px;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.15}
+    .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:12px;background:#222;border-radius:10px}
+    .tools label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+    .colors{display:flex;flex-wrap:wrap;gap:8px}
+    button,input{font:inherit}
+    button{min-height:44px;padding:9px 14px;border:1px solid #777;border-radius:8px;background:#333;color:#fff;cursor:pointer}
+    button:hover,button:focus-visible{background:#444}
+    button[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
+    .color{width:44px;padding:0;border-radius:50%}
+    input[type="color"]{width:52px;height:44px;padding:2px;border:1px solid #777;border-radius:8px;background:#333}
+    input[type="range"]{width:min(160px,42vw)}
+    canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#fff;border:2px solid #777;border-radius:8px;touch-action:none;cursor:crosshair}
+    .hint{color:#ddd}
+    a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #005fcc;outline-offset:2px}
+    @media (max-width:700px){
+      main{width:calc(100% - 16px);margin-top:8px}
+      .tools{padding:10px}
+      canvas{aspect-ratio:4/5}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="./index.html">misitioenmexico</a>
+  </header>
+
+  <main>
+    <a class="back" href="./index.html">&larr; Regresar</a>
+    <h1>Pizarra</h1>
+
+    <div class="tools" aria-label="Herramientas para pintar">
+      <div class="colors" aria-label="Colores">
+        <button class="color" type="button" data-color="#000000" style="background:#000000" aria-label="Negro" aria-pressed="true"></button>
+        <button class="color" type="button" data-color="#dc2626" style="background:#dc2626" aria-label="Rojo" aria-pressed="false"></button>
+        <button class="color" type="button" data-color="#2563eb" style="background:#2563eb" aria-label="Azul" aria-pressed="false"></button>
+        <button class="color" type="button" data-color="#16a34a" style="background:#16a34a" aria-label="Verde" aria-pressed="false"></button>
+        <button class="color" type="button" data-color="#f59e0b" style="background:#f59e0b" aria-label="Amarillo" aria-pressed="false"></button>
+        <button class="color" type="button" data-color="#9333ea" style="background:#9333ea" aria-label="Morado" aria-pressed="false"></button>
+      </div>
+      <label>Color <input id="color" type="color" value="#000000" aria-label="Elegir color"></label>
+      <label>Grosor <input id="size" type="range" min="2" max="40" value="6" aria-label="Grosor del pincel"></label>
+      <button id="eraser" type="button" aria-pressed="false">Borrador</button>
+      <button id="undo" type="button">Deshacer</button>
+      <button id="clear" type="button">Borrar todo</button>
+      <button id="save" type="button">Guardar</button>
+    </div>
+
+    <canvas id="board" width="1200" height="800" aria-label="Pizarra para pintar con el dedo o el ratón"></canvas>
+    <p class="hint">Pinta con el dedo o el ratón. Guardar descarga tu dibujo como imagen PNG.</p>
+  </main>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('board');
+      var ctx = canvas.getContext('2d');
+      var colorInput = document.getElementById('color');
+      var sizeInput = document.getElementById('size');
+      var eraserButton = document.getElementById('eraser');
+      var colorButtons = Array.prototype.slice.call(document.querySelectorAll('.color'));
+      var drawing = false;
+      var erasing = false;
+      var last = null;
+      var history = [];
+
+      function fillWhite() {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function remember() {
+        history.push(canvas.toDataURL('image/png'));
+        if (history.length > 20) history.shift();
+      }
+
+      function point(event) {
+        var rect = canvas.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) * canvas.width / rect.width,
+          y: (event.clientY - rect.top) * canvas.height / rect.height
+        };
+      }
+
+      function setColor(color) {
+        erasing = false;
+        eraserButton.setAttribute('aria-pressed', 'false');
+        colorInput.value = color;
+        colorButtons.forEach(function (button) {
+          button.setAttribute('aria-pressed', button.getAttribute('data-color') === color ? 'true' : 'false');
+        });
+      }
+
+      function drawTo(next) {
+        ctx.strokeStyle = erasing ? '#ffffff' : colorInput.value;
+        ctx.lineWidth = Number(sizeInput.value) * (erasing ? 2 : 1);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(last.x, last.y);
+        ctx.lineTo(next.x, next.y);
+        ctx.stroke();
+        last = next;
+      }
+
+      fillWhite();
+
+      canvas.addEventListener('pointerdown', function (event) {
+        event.preventDefault();
+        remember();
+        drawing = true;
+        last = point(event);
+        if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+        drawTo(last);
+      });
+
+      canvas.addEventListener('pointermove', function (event) {
+        if (!drawing) return;
+        event.preventDefault();
+        drawTo(point(event));
+      });
+
+      function stop(event) {
+        if (!drawing) return;
+        drawing = false;
+        last = null;
+        if (event && canvas.releasePointerCapture) {
+          try { canvas.releasePointerCapture(event.pointerId); } catch (error) {}
+        }
+      }
+
+      canvas.addEventListener('pointerup', stop);
+      canvas.addEventListener('pointercancel', stop);
+      canvas.addEventListener('pointerleave', stop);
+
+      colorButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          setColor(button.getAttribute('data-color'));
+        });
+      });
+
+      colorInput.addEventListener('input', function () {
+        setColor(colorInput.value);
+      });
+
+      eraserButton.addEventListener('click', function () {
+        erasing = !erasing;
+        eraserButton.setAttribute('aria-pressed', erasing ? 'true' : 'false');
+      });
+
+      document.getElementById('undo').addEventListener('click', function () {
+        var previous = history.pop();
+        if (!previous) return;
+        var image = new Image();
+        image.onload = function () {
+          fillWhite();
+          ctx.drawImage(image, 0, 0);
+        };
+        image.src = previous;
+      });
+
+      document.getElementById('clear').addEventListener('click', function () {
+        remember();
+        fillWhite();
+      });
+
+      document.getElementById('save').addEventListener('click', function () {
+        var link = document.createElement('a');
+        link.download = 'pizarra-misitioenmexico.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      });
+    }());
+  </script>
+</body>
+</html>
