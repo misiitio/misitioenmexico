@@ -57,10 +57,12 @@
       <button id="undo" type="button">Deshacer</button>
       <button id="clear" type="button">Borrar todo</button>
       <button id="save" type="button">Guardar</button>
+      <button id="cricket" type="button">Pintar con Cricket</button>
     </div>
+    <p id="status" aria-live="polite"></p>
 
     <canvas id="board" width="1200" height="800" aria-label="Pizarra para pintar con el dedo o el ratón"></canvas>
-    <p class="hint">Pinta con el dedo o el ratón. Guardar descarga tu dibujo como imagen PNG.</p>
+    <p class="hint">Pinta con el dedo o el ratón. Con <strong>Pintar con Cricket</strong>, Cricket agrega su trazo en esta misma pizarra. No es en vivo entre dos pantallas: para compartirlo, guarda la imagen y envíala.</p>
   </main>
 
   <script>
@@ -75,6 +77,7 @@
       var erasing = false;
       var last = null;
       var history = [];
+      var cricketTurn = 0;
 
       function fillWhite() {
         ctx.fillStyle = '#ffffff';
@@ -174,6 +177,85 @@
       document.getElementById('clear').addEventListener('click', function () {
         remember();
         fillWhite();
+      });
+
+      document.getElementById('cricket').addEventListener('click', function () {
+        remember();
+        cricketTurn += 1;
+
+        var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        var painted = 0;
+        var sumX = 0;
+        var sumY = 0;
+        for (var y = 0; y < canvas.height; y += 8) {
+          for (var x = 0; x < canvas.width; x += 8) {
+            var i = (y * canvas.width + x) * 4;
+            if (pixels[i] < 245 || pixels[i + 1] < 245 || pixels[i + 2] < 245) {
+              painted += 1;
+              sumX += x;
+              sumY += y;
+            }
+          }
+        }
+
+        var cx = canvas.width * 0.68;
+        var cy = canvas.height * 0.42;
+        if (painted > 3) {
+          cx = sumX / painted < canvas.width / 2 ? canvas.width * 0.72 : canvas.width * 0.28;
+          cy = sumY / painted < canvas.height / 2 ? canvas.height * 0.68 : canvas.height * 0.32;
+        }
+        cx += ((cricketTurn % 3) - 1) * 55;
+        cy += ((cricketTurn % 2) * 2 - 1) * 35;
+        cx = Math.max(170, Math.min(canvas.width - 170, cx));
+        cy = Math.max(150, Math.min(canvas.height - 150, cy));
+
+        var colors = ['#009688', '#16a34a', '#2563eb', '#9333ea'];
+        var color = colors[(cricketTurn - 1) % colors.length];
+        var radius = 58 + (cricketTurn % 3) * 10;
+
+        if (painted > 3) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.setLineDash([2, 14]);
+          ctx.beginPath();
+          ctx.moveTo(sumX / painted, sumY / painted);
+          ctx.quadraticCurveTo(canvas.width / 2, canvas.height / 2, cx, cy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        var gradient = ctx.createRadialGradient(cx - radius / 3, cy - radius / 3, 8, cx, cy, radius);
+        gradient.addColorStop(0, '#a7f3d0');
+        gradient.addColorStop(0.55, color);
+        gradient.addColorStop(1, '#064e3b');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, radius * 1.65, radius * 0.52, -0.45 + cricketTurn * 0.18, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (var n = 0; n < 5; n += 1) {
+          var angle = cricketTurn + n * Math.PI * 2 / 5;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(angle) * radius * 1.45, cy + Math.sin(angle) * radius * 0.72, 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#111111';
+        ctx.font = '700 34px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Cricket', cx, cy + radius + 58);
+
+        document.getElementById('status').textContent = painted > 3 ?
+          'Cricket pintó contigo. Tu turno.' :
+          'Cricket empezó. Ahora pinta tú.';
       });
 
       document.getElementById('save').addEventListener('click', function () {
