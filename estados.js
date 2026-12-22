@@ -1,28 +1,10 @@
 function search_estado() {
-
-    let input = document.getElementById('searchbar').value
-
-    input=input.toLowerCase();
-
-    let x = document.getElementsByClassName('mx-bar-item');
-
-      
-
-    for (i = 0; i < x.length; i++) { 
-
-        if (!x[i].innerHTML.toLowerCase().includes(input)) {
-
-            x[i].style.display="none";
-
-        }
-
-        else {
-
-            x[i].style.display="mx-bar-item";                 
-
-        }
-
-    }
-
+  var input = document.getElementById('searchbar').value.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  var items = document.querySelectorAll('a.mx-bar-item.mx-button');
+  for (var i = 0; i < items.length; i++) {
+    var name = items[i].textContent.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    items[i].style.display = name.includes(input) ? '' : 'none';
+  }
 }
-
