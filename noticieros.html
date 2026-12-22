@@ -345,7 +345,8 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 
 <h3>Dólar a peso mexicano (USD/MXN)</h3>
 <p id="usdMxn" style="font-size:1.9rem;font-weight:bold;margin:8px 0">1 USD = … MXN</p>
-<p id="usdMxnFecha" style="margin:4px 0">Cargando tipo de cambio…</p>
+<p id="usdMxnFecha" style="margin:4px 0">Cargando tipo de cambio en vivo…</p>
+<p id="usdMxnLive" style="margin:4px 0;font-size:.9rem"></p>
 <h4>Convertidor de peso mexicano</h4>
 <p style="margin:4px 0"><label>Cantidad <input id="convAmount" type="number" inputmode="decimal" value="100" min="0" style="width:110px;font-size:1rem"></label>
 <label>Moneda <select id="convCurrency" style="font-size:1rem"><option value="USD">Dólar (USD)</option></select></label></p>
@@ -357,26 +358,45 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 <script>
 (function(){
   var names={USD:"Dólar (USD)",EUR:"Euro (EUR)",GBP:"Libra (GBP)",JPY:"Yen (JPY)",CNY:"Yuan (CNY)",KRW:"Won (KRW)",INR:"Rupia (INR)",BRL:"Real brasileño (BRL)",ARS:"Peso argentino (ARS)",COP:"Peso colombiano (COP)",CLP:"Peso chileno (CLP)",PEN:"Sol peruano (PEN)",CAD:"Dólar canadiense (CAD)",AUD:"Dólar australiano (AUD)",CHF:"Franco suizo (CHF)",SEK:"Corona sueca (SEK)",NOK:"Corona noruega (NOK)",DKK:"Corona danesa (DKK)",PLN:"Zloty (PLN)",CZK:"Corona checa (CZK)",HUF:"Forinto (HUF)",TRY:"Lira turca (TRY)",ZAR:"Rand (ZAR)",ILS:"Séquel (ILS)",AED:"Dírham (AED)",THB:"Baht (THB)",SGD:"Dólar de Singapur (SGD)",HKD:"Dólar de Hong Kong (HKD)",NZD:"Dólar neozelandés (NZD)",PHP:"Peso filipino (PHP)",IDR:"Rupia indonesia (IDR)",MYR:"Ringgit (MYR)",RUB:"Rublo (RUB)",UAH:"Grivna (UAH)",GTQ:"Quetzal (GTQ)",CRC:"Colón (CRC)",DOP:"Peso dominicano (DOP)",UYU:"Peso uruguayo (UYU)",PYG:"Guaraní (PYG)",BOB:"Boliviano (BOB)"};
-  function show(mxn,rates,date,source){
-    document.getElementById("usdMxn").textContent="1 USD = "+mxn.toFixed(4)+" MXN";
-    document.getElementById("usdMxnFecha").textContent="Tipo de cambio del "+date+" ("+source+").";
+  var order=["USD","EUR","GBP","JPY","CNY","CAD","AUD","CHF","BRL","ARS","COP","CLP","PEN","GTQ","CRC","DOP","UYU","PYG","BOB","KRW","INR","SEK","NOK","DKK","PLN","CZK","HUF","TRY","ZAR","ILS","AED","THB","SGD","HKD","NZD","PHP","IDR","MYR","RUB","UAH"];
+  var daily=null, dailyDate="", dailySource="", livePer=null, liveUsd=null, prevUsd=null, liveAt=null;
+  function perOf(c){
+    if(livePer&&livePer[c])return livePer[c];
+    if(daily&&daily[c]){
+      var base=daily.MXN/daily[c];
+      if(liveUsd&&daily.MXN)base=base*(liveUsd/daily.MXN);
+      return base;
+    }
+    if(c==="USD"&&liveUsd)return liveUsd;
+    return null;
+  }
+  function fmt(per){return per<0.01?per.toFixed(6):per<1?per.toFixed(4):per.toFixed(2)}
+  function render(){
+    var usd=perOf("USD"); if(!usd)return;
+    var el=document.getElementById("usdMxn");
+    el.textContent="1 USD = "+usd.toFixed(4)+" MXN";
+    el.style.color=prevUsd===null?"":(usd>prevUsd?"#2ecc71":usd<prevUsd?"#e74c3c":"");
     var rows="";
-    ["USD","EUR","GBP","JPY","CNY","CAD","AUD","CHF","BRL","ARS","COP","CLP","PEN","GTQ","CRC","DOP","UYU","PYG","BOB","KRW","INR","SEK","NOK","DKK","PLN","CZK","HUF","TRY","ZAR","ILS","AED","THB","SGD","HKD","NZD","PHP","IDR","MYR","RUB","UAH"].forEach(function(c){
-      var per=c==="USD"?mxn:mxn/rates[c];
-      if(isFinite(per)) rows+="<tr><td>"+names[c]+"</td><td>"+(per<0.01?per.toFixed(6):per<1?per.toFixed(4):per.toFixed(2))+" MXN</td></tr>";
-    });
-    var t=document.getElementById("monedasMxn"); if(t&&rows) t.innerHTML=rows;
-    document.getElementById("usdMxnConv").textContent=[1,5,10,20,50,100].map(function(n){return n+" USD = "+(n*mxn).toFixed(2)+" MXN"}).join(" · ");
-    var sel=document.getElementById("convCurrency"), amt=document.getElementById("convAmount"), out=document.getElementById("convResult");
+    order.forEach(function(c){var per=perOf(c); if(per&&isFinite(per))rows+="<tr><td>"+names[c]+"</td><td>"+fmt(per)+" MXN</td></tr>"});
+    var t=document.getElementById("monedasMxn"); if(t&&rows)t.innerHTML=rows;
+    document.getElementById("usdMxnConv").textContent=[1,5,10,20,50,100].map(function(n){return n+" USD = "+(n*usd).toFixed(2)+" MXN"}).join(" · ");
+    var sel=document.getElementById("convCurrency"),amt=document.getElementById("convAmount"),out=document.getElementById("convResult");
     if(sel&&amt&&out){
-      var keep=sel.value||"USD"; sel.innerHTML="";
-      Object.keys(names).forEach(function(c){ if(c==="USD"||rates[c]){var o=document.createElement("option");o.value=c;o.textContent=names[c];sel.appendChild(o);} });
-      sel.value=rates[keep]||keep==="USD"?keep:"USD";
+      if(sel.options.length<2){
+        Object.keys(names).forEach(function(c){if(perOf(c)){var o=document.createElement("option");o.value=c;o.textContent=names[c];sel.appendChild(o)}});
+        sel.value="USD";
+      }
       var calc=function(){
-        var n=parseFloat(amt.value)||0, c=sel.value, per=c==="USD"?mxn:mxn/rates[c];
-        out.textContent=n+" "+c+" = "+(n*per).toFixed(2)+" MXN · "+n+" MXN = "+(per?(n/per).toFixed(per<0.01?2:4):"—")+" "+c;
+        var n=parseFloat(amt.value)||0,c=sel.value,per=perOf(c);
+        out.textContent=per?(n+" "+c+" = "+(n*per).toFixed(2)+" MXN · "+n+" MXN = "+(n/per).toFixed(per<0.01?2:4)+" "+c):"Cargando convertidor…";
       };
-      amt.oninput=calc; sel.onchange=calc; calc();
+      amt.oninput=calc;sel.onchange=calc;calc();
+    }
+    if(liveAt){
+      document.getElementById("usdMxnFecha").textContent="En vivo · actualizado "+liveAt+" · se actualiza cada 10 segundos.";
+      document.getElementById("usdMxnLive").textContent="Mercado en vivo (USDT, casi igual al dólar), con unos segundos de retraso. Las monedas sin mercado en vivo se mueven con el dólar sobre la referencia diaria"+(dailyDate?" del "+dailyDate:"")+".";
+    }else if(dailyDate){
+      document.getElementById("usdMxnFecha").textContent="Referencia diaria del "+dailyDate+" ("+dailySource+"). Conectando en vivo…";
     }
   }
   function getJson(url){
@@ -388,17 +408,35 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
       return r.json();
     });
   }
+  // Live market, free, no key, CORS open. Direct pairs where the market has them.
+  var liveSyms=["USDTMXN","EURUSDT","GBPUSDT","AUDUSDT","USDTTRY","USDTARS","USDTCOP","USDTPLN","USDTCZK","USDTZAR","USDTAED","USDTTHB","USDTIDR","USDTRUB","USDTUAH"];
+  function pollLive(){
+    getJson("https://data-api.binance.vision/api/v3/ticker/price?symbols="+encodeURIComponent(JSON.stringify(liveSyms)))
+    .then(function(list){
+      var m={}; list.forEach(function(x){m[x.symbol]=parseFloat(x.price)});
+      if(!m.USDTMXN)throw new Error("no usdmxn");
+      prevUsd=liveUsd; liveUsd=m.USDTMXN;
+      livePer={USD:m.USDTMXN};
+      ["EUR","GBP","AUD"].forEach(function(c){if(m[c+"USDT"])livePer[c]=m[c+"USDT"]*m.USDTMXN});
+      ["TRY","ARS","COP","PLN","CZK","ZAR","AED","THB","IDR","RUB","UAH"].forEach(function(c){if(m["USDT"+c])livePer[c]=m.USDTMXN/m["USDT"+c]});
+      var d=new Date();
+      liveAt=d.toLocaleTimeString("es-MX",{hour12:false});
+      render();
+    }).catch(function(){
+      if(!liveAt)document.getElementById("usdMxnLive").textContent="Sin conexión en vivo por ahora; se muestra la referencia diaria.";
+    });
+  }
   getJson("https://open.er-api.com/v6/latest/USD")
-   .then(function(d){show(d.rates.MXN,d.rates,(d.time_last_update_utc||"").slice(0,16),"ExchangeRate-API")})
+   .then(function(d){daily=d.rates;dailyDate=(d.time_last_update_utc||"").slice(5,16);dailySource="ExchangeRate-API";render()})
    .catch(function(){
      return getJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=MXN,EUR,GBP,JPY,CNY,KRW,INR,BRL,CAD,AUD,CHF,SEK,NOK,DKK,PLN,CZK,HUF,TRY,ZAR,ILS,THB,SGD,HKD,NZD,PHP,IDR,MYR").then(function(d){
-       show(d.rates.MXN,d.rates,d.date,"Banco Central Europeo, vía Frankfurter");
+       daily=d.rates;dailyDate=d.date;dailySource="Banco Central Europeo, vía Frankfurter";render();
      });
    })
-   .catch(function(){
-     document.getElementById("usdMxn").textContent="1 USD = — MXN";
-     document.getElementById("usdMxnFecha").textContent="No se pudo cargar el tipo de cambio. Revisa tu conexión y recarga la página.";
-   });
+   .catch(function(){ if(!liveUsd){document.getElementById("usdMxn").textContent="1 USD = — MXN";document.getElementById("usdMxnFecha").textContent="No se pudo cargar el tipo de cambio. Revisa tu conexión y recarga la página.";} });
+  pollLive();
+  setInterval(pollLive,10000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)pollLive()});
   var end=new Date(), start=new Date(Date.now()-30*864e5);
   function iso(d){return d.toISOString().slice(0,10)}
   getJson("https://api.frankfurter.dev/v1/"+iso(start)+".."+iso(end)+"?base=USD&symbols=MXN")
@@ -432,9 +470,6 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 
 
 
-<h3>Resumen técnico en vivo (Investing.com)</h3>
-<p style="margin:4px 0">Pares principales, materias primas, índices y acciones. El dólar a peso (USD/MXN) está arriba.</p>
-<iframe title="Resumen técnico Investing.com" loading="lazy" src="https://ssltsw.investing.com?lang=49&amp;forex=39,1,2,3,4,5,6&amp;commodities=8830,8836,8831,8832,8851,8918,8849&amp;indices=166,174,172,27,178,179,170&amp;stocks=345,346,347,348,349,350,352&amp;tabs=1,2,3,4" width="317" height="467" style="max-width:100%"></iframe><div class="poweredBy" style="font-family:arial,helvetica,sans-serif; direction:ltr;"><span style="font-size: 11px;color: #333333;text-decoration: none;">Cuadro de resumen técnico cortesía de <a href="https://mx.investing.com/" rel="nofollow" target="_blank" style="font-size: 11px;color: #06529D; font-weight: bold;" class="underline_link">Investing.com México</a></span></div>
 
 
 
@@ -454,7 +489,7 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 <h3>Dinero del mundo a peso mexicano</h3>
 <p style="margin:4px 0">Cuántos pesos mexicanos vale 1 unidad de cada moneda.</p>
 
-<table><thead><tr><th>Moneda</th><th>Pesos mexicanos</th></tr></thead><tbody id="monedasMxn"><tr><td>USD/MXN</td><td>…</td></tr></tbody></table><div class="poweredBy" style="font-family: Arial, Helvetica, sans-serif;">Datos del Banco Central Europeo vía <a href="https://frankfurter.dev" target="_blank" rel="nofollow">Frankfurter</a></div>
+<table><thead><tr><th>Moneda</th><th>Pesos mexicanos</th></tr></thead><tbody id="monedasMxn"><tr><td>USD/MXN</td><td>…</td></tr></tbody></table><div class="poweredBy" style="font-family: Arial, Helvetica, sans-serif;">En vivo cada 10 segundos (mercado USDT) · referencia diaria vía <a href="https://frankfurter.dev" target="_blank" rel="nofollow">Frankfurter</a></div>
 
 
 
