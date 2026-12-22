@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+<link rel="stylesheet" href="./style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <title>Centros de Reclusion de Coahuila de Zaragoza | misitioenmexico</title>
+    <meta name="description" content="Centros de reclusión de Coahuila de Zaragoza, con ubicación de cada centro, en misitioenmexico.">
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="mx-sidebar mx-light-grey mx-bar-block" style="width:25%">
+  <a href="./centrospenitenciarios.html" class="mx-bar-item mx-button">&larr; Regresar</a>
+  <h3 class="mx-bar-item">Centros de Reclusion de Coahuila de Zaragoza</h3>
+  <a href="./coahuiladezaragoza.html" class="mx-bar-item mx-button">Coahuila de Zaragoza</a>
+  <a href="./centrospenitenciarios.html" class="mx-bar-item mx-button">Todos los estados</a>
+  </div>
+
+<!-- Page Content -->
+<div class="mx-content">
+
+<div class="mx-teal">
+  <h1><a href="./index.html">misitioenmexico</a></h1>
+</div>
+
+<div class="mx-container">
+  <p><a href="./centrospenitenciarios.html">&larr; Regresar a Centros de Reclusion</a></p>
+  <h2>Centros de Reclusion de Coahuila de Zaragoza</h2>
+  <p>7 centros en Coahuila de Zaragoza. Toca <b>ubicacion</b> para ver cada centro en el mapa.</p>
+  <p><input type="search" id="buscar-centro" placeholder="Buscar centro" style="width:100%;max-width:420px;padding:8px;font-size:16px" aria-label="Buscar centro"></p>
+<hr>
+  <div class="mx-centro"><h3>Centro Penitenciario Femenil de San Pedro</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=Centro%20Penitenciario%20Femenil%20de%20San%20Pedro%2C%20Coahuila%20de%20Zaragoza%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Penitenciario Femenil Piedras Negras</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=Centro%20Penitenciario%20Femenil%20Piedras%20Negras%2C%20Coahuila%20de%20Zaragoza%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Penitenciario Femenil Saltillo</h3>
+    <a href="https://maps.app.goo.gl/T5N5rR683MVPtmWP8" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Penitenciario Piedras Negras</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=Centro%20Penitenciario%20Piedras%20Negras%2C%20Coahuila%20de%20Zaragoza%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Penitenciario Torreón</h3>
+    <a href="https://maps.app.goo.gl/pEfYvzBAG8wAvJM87" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Penitenciario Varonil Saltillo</h3>
+    <a href="https://maps.app.goo.gl/ekqaQjvv5GoCg27JA" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Penitenciario Federal 18 CPS Coahuila</h3>
+    <a href="https://maps.app.goo.gl/qdwZHTznuLU9stVX7" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+<hr>
+  <p>Lista de centros: Catálogo de Centros Penitenciarios del INE, voto de personas en prisión preventiva 2024-2025. La ubicación abre Google Maps.</p>
+  <p><a href="./centrospenitenciarios.html">&larr; Regresar a Centros de Reclusion</a></p>
+</div>
+</div>
+<script>
+(function(){
+  var input=document.getElementById('buscar-centro');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  input.addEventListener('input',function(){
+    var q=norm(input.value.trim());
+    document.querySelectorAll('.mx-centro').forEach(function(el){
+      el.style.display=(!q||norm(el.textContent).indexOf(q)>-1)?'':'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

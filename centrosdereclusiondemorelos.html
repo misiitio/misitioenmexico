@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+<link rel="stylesheet" href="./style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <title>Centros de Reclusion de Morelos | misitioenmexico</title>
+    <meta name="description" content="Centros de reclusión de Morelos, con ubicación de cada centro, en misitioenmexico.">
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="mx-sidebar mx-light-grey mx-bar-block" style="width:25%">
+  <a href="./centrospenitenciarios.html" class="mx-bar-item mx-button">&larr; Regresar</a>
+  <h3 class="mx-bar-item">Centros de Reclusion de Morelos</h3>
+  <a href="./morelos.html" class="mx-bar-item mx-button">Morelos</a>
+  <a href="./centrospenitenciarios.html" class="mx-bar-item mx-button">Todos los estados</a>
+  </div>
+
+<!-- Page Content -->
+<div class="mx-content">
+
+<div class="mx-teal">
+  <h1><a href="./index.html">misitioenmexico</a></h1>
+</div>
+
+<div class="mx-container">
+  <p><a href="./centrospenitenciarios.html">&larr; Regresar a Centros de Reclusion</a></p>
+  <h2>Centros de Reclusion de Morelos</h2>
+  <p>8 centros en Morelos. Toca <b>ubicacion</b> para ver cada centro en el mapa.</p>
+  <p><input type="search" id="buscar-centro" placeholder="Buscar centro" style="width:100%;max-width:420px;padding:8px;font-size:16px" aria-label="Buscar centro"></p>
+<hr>
+  <div class="mx-centro"><h3>Cárcel Distrital Jonacatepec</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=C%C3%A1rcel%20Distrital%20Jonacatepec%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Estatal de Reinserción Social Varonil de Cuautla</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=Centro%20Estatal%20de%20Reinserci%C3%B3n%20Social%20Varonil%20de%20Cuautla%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro Estatal de Reinserción Social Varonil de Jojutla</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=Centro%20Estatal%20de%20Reinserci%C3%B3n%20Social%20Varonil%20de%20Jojutla%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>CRS Atlacholoaya</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=CRS%20Atlacholoaya%2C%20Xochitepec%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>CRS Femenil Atlacholoaya</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=CRS%20Femenil%20Atlacholoaya%2C%20Xochitepec%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>CEFERESO No. 16 CPS Femenil Morelos</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=CEFERESO%20No.%2016%20CPS%20Femenil%20Morelos%2C%20Coatl%C3%A1n%20del%20R%C3%ADo%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>CEFEREPSI</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=CEFEREPSI%2C%20Ayala%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Centro de Ejecución de Medidas Privativas de la Libertad para Adolescentes (CEMPLA)</h3>
+    <a href="https://www.google.com/maps/search/?api=1&query=Centro%20de%20Ejecuci%C3%B3n%20de%20Medidas%20Privativas%20de%20la%20Libertad%20para%20Adolescentes%20%28CEMPLA%29%2C%20Cuernavaca%2C%20Morelos%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+<hr>
+  <p>Lista de centros: Catálogo de Centros Penitenciarios del INE, voto de personas en prisión preventiva 2024-2025. La ubicación abre Google Maps.</p>
+  <p><a href="./centrospenitenciarios.html">&larr; Regresar a Centros de Reclusion</a></p>
+</div>
+</div>
+<script>
+(function(){
+  var input=document.getElementById('buscar-centro');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  input.addEventListener('input',function(){
+    var q=norm(input.value.trim());
+    document.querySelectorAll('.mx-centro').forEach(function(el){
+      el.style.display=(!q||norm(el.textContent).indexOf(q)>-1)?'':'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
