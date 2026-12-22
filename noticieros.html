@@ -344,28 +344,64 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 
 
 <h3>Dólar a peso mexicano (USD/MXN)</h3>
-<p id="usdMxn" style="font-size:1.6rem;font-weight:bold;margin:8px 0">1 USD = … MXN</p>
-<p id="usdMxnFecha" style="margin:4px 0"></p>
+<p id="usdMxn" style="font-size:1.9rem;font-weight:bold;margin:8px 0">1 USD = … MXN</p>
+<p id="usdMxnFecha" style="margin:4px 0">Cargando tipo de cambio…</p>
+<canvas id="usdMxnChart" width="640" height="220" style="width:100%;max-width:640px;height:auto;background:#111;border:1px solid #444" aria-label="Gráfica USD MXN últimos 30 días"></canvas>
+<p style="margin:4px 0;font-size:.9rem">Últimos 30 días. <a href="https://www.banxico.org.mx/tipcamb/main.do?page=tip&amp;idioma=sp" target="_blank" rel="nofollow">Tipo de cambio en Banxico</a></p>
 <script>
-fetch("https://api.frankfurter.app/latest?from=USD&to=MXN,EUR,GBP,JPY,CAD,AUD,CHF")
- .then(function(r){return r.json()})
- .then(function(d){
-   var mxn=d.rates.MXN;
-   document.getElementById("usdMxn").textContent="1 USD = "+mxn.toFixed(4)+" MXN";
-   document.getElementById("usdMxnFecha").textContent="Tipo de cambio del "+d.date+" (Banco Central Europeo, vía Frankfurter). El resumen técnico de abajo es en vivo.";
-   var names={USD:"Dólar (USD)",EUR:"Euro (EUR)",GBP:"Libra (GBP)",JPY:"Yen (JPY)",CAD:"Dólar canadiense (CAD)",AUD:"Dólar australiano (AUD)",CHF:"Franco suizo (CHF)"};
-   var rows="";
-   ["USD","EUR","GBP","CAD","AUD","CHF","JPY"].forEach(function(c){
-     var per = c==="USD" ? mxn : mxn/d.rates[c];
-     rows+="<tr><td>"+names[c]+"</td><td>"+per.toFixed(c==="JPY"?4:2)+" MXN</td></tr>";
+(function(){
+  var names={USD:"Dólar (USD)",EUR:"Euro (EUR)",GBP:"Libra (GBP)",JPY:"Yen (JPY)",CAD:"Dólar canadiense (CAD)",AUD:"Dólar australiano (AUD)",CHF:"Franco suizo (CHF)"};
+  function show(mxn,rates,date,source){
+    document.getElementById("usdMxn").textContent="1 USD = "+mxn.toFixed(4)+" MXN";
+    document.getElementById("usdMxnFecha").textContent="Tipo de cambio del "+date+" ("+source+").";
+    var rows="";
+    ["USD","EUR","GBP","CAD","AUD","CHF","JPY"].forEach(function(c){
+      var per=c==="USD"?mxn:mxn/rates[c];
+      if(isFinite(per)) rows+="<tr><td>"+names[c]+"</td><td>"+per.toFixed(c==="JPY"?4:2)+" MXN</td></tr>";
+    });
+    var t=document.getElementById("monedasMxn"); if(t&&rows) t.innerHTML=rows;
+  }
+  function getJson(url){
+    var ctl=("AbortController" in window)?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort()},8000):null;
+    return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    });
+  }
+  getJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=MXN,EUR,GBP,JPY,CAD,AUD,CHF")
+   .then(function(d){show(d.rates.MXN,d.rates,d.date,"Banco Central Europeo, vía Frankfurter")})
+   .catch(function(){
+     return getJson("https://open.er-api.com/v6/latest/USD").then(function(d){
+       show(d.rates.MXN,d.rates,(d.time_last_update_utc||"").slice(0,16),"ExchangeRate-API");
+     });
+   })
+   .catch(function(){
+     document.getElementById("usdMxn").textContent="1 USD = — MXN";
+     document.getElementById("usdMxnFecha").textContent="No se pudo cargar el tipo de cambio. Revisa tu conexión y recarga la página.";
    });
-   document.getElementById("monedasMxn").innerHTML=rows;
- })
- .catch(function(){
-   document.getElementById("usdMxn").textContent="USD/MXN en el resumen técnico de abajo.";
- });
+  var end=new Date(), start=new Date(Date.now()-30*864e5);
+  function iso(d){return d.toISOString().slice(0,10)}
+  getJson("https://api.frankfurter.dev/v1/"+iso(start)+".."+iso(end)+"?base=USD&symbols=MXN")
+   .then(function(d){
+     var days=Object.keys(d.rates).sort(), vals=days.map(function(k){return d.rates[k].MXN});
+     var cv=document.getElementById("usdMxnChart"), ctx=cv.getContext("2d");
+     var W=cv.width,H=cv.height,pad=34,min=Math.min.apply(null,vals),max=Math.max.apply(null,vals);
+     if(max-min<0.05){max+=0.025;min-=0.025}
+     ctx.clearRect(0,0,W,H);ctx.strokeStyle="#555";ctx.fillStyle="#ccc";ctx.font="20px sans-serif";
+     ctx.fillText(max.toFixed(2),4,24);ctx.fillText(min.toFixed(2),4,H-8);
+     ctx.beginPath();ctx.strokeStyle="#2ecc71";ctx.lineWidth=3;
+     vals.forEach(function(v,i){
+       var x=pad+i*(W-pad-10)/(vals.length-1), y=14+(max-v)*(H-42)/(max-min);
+       i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+     });
+     ctx.stroke();
+     var last=vals[vals.length-1];
+     ctx.fillStyle="#fff";ctx.fillText(last.toFixed(4),W-110,24);
+   }).catch(function(){});
+})();
 </script>
-<iframe title="Dólar a peso mexicano USD/MXN" src="https://ssltsw.investing.com?lang=49&forex=39&commodities=8830,8836,8831,8832,8851,8918,8849&indices=166,174,172,27,178,179,170&stocks=345,346,347,348,349,350,352&tabs=1,2,3,4" width="317" height="467"></iframe><div class="poweredBy" style="font-family:arial,helvetica,sans-serif; direction:ltr;"><span style="font-size: 11px;color: #333333;text-decoration: none;">Cuadro de resumen técnico cortesía de <a href="https://mx.investing.com/" rel="nofollow" target="_blank" style="font-size: 11px;color: #06529D; font-weight: bold;" class="underline_link">Investing.com México</a></span></div>
 
 
 
@@ -384,7 +420,7 @@ fetch("https://api.frankfurter.app/latest?from=USD&to=MXN,EUR,GBP,JPY,CAD,AUD,CH
 
 <h3>Monedas internacionales con el Peso Mexicano</h3>
 
-<table><thead><tr><th>Moneda</th><th>Pesos mexicanos</th></tr></thead><tbody id="monedasMxn"><tr><td>USD/MXN</td><td>…</td></tr></tbody></table><div class="poweredBy" style="font-family: Arial, Helvetica, sans-serif;">Datos del Banco Central Europeo vía <a href="https://frankfurter.app" target="_blank" rel="nofollow">Frankfurter</a></div>
+<table><thead><tr><th>Moneda</th><th>Pesos mexicanos</th></tr></thead><tbody id="monedasMxn"><tr><td>USD/MXN</td><td>…</td></tr></tbody></table><div class="poweredBy" style="font-family: Arial, Helvetica, sans-serif;">Datos del Banco Central Europeo vía <a href="https://frankfurter.dev" target="_blank" rel="nofollow">Frankfurter</a></div>
 
 
 
