@@ -245,6 +245,9 @@ div[id^="cont_"] table,div[id^="cont_"] div{max-width:100%!important}
 #mynetwork{width:100%!important;max-width:100%;height:clamp(320px,65vh,550px)!important}
 .mx-map{width:min(calc(100% - 32px),900px);margin:16px auto;text-align:center}
 .mx-map iframe{display:block;width:100%!important;height:clamp(300px,60vh,480px);border:0;border-radius:8px}
+.mx-traffic-legend{margin:8px auto 4px}
+.mx-traffic-slow{color:#f59e0b}
+.mx-traffic-heavy{color:#dc2626}
 @media (max-width:700px){.mx-map{width:calc(100% - 16px)}.mx-map iframe{height:min(70vh,480px)}}
 #mapa{width:min(210px,100%);height:min(400px,70vh)}
 article{width:min(92%,720px)}
