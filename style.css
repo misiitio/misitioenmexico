@@ -243,7 +243,9 @@ div[id^="cont_"] table,div[id^="cont_"] div{max-width:100%!important}
 .scrollmenu,div.scrollmenu,nav.scrollmenu{display:flex;flex-wrap:wrap;width:100%;max-width:100%;margin:0;padding:0;overflow:visible;white-space:normal}
 .scrollmenu a,div.scrollmenu a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 14px;font-size:1rem;text-align:center;white-space:normal}
 #mynetwork{width:100%!important;max-width:100%;height:clamp(320px,65vh,550px)!important}
-#myMap{width:min(calc(100% - 32px),640px)!important;height:clamp(280px,55vh,400px)!important;margin:16px auto!important}
+.mx-map{width:min(calc(100% - 32px),900px);margin:16px auto;text-align:center}
+.mx-map iframe{display:block;width:100%!important;height:clamp(300px,60vh,480px);border:0;border-radius:8px}
+@media (max-width:700px){.mx-map{width:calc(100% - 16px)}.mx-map iframe{height:min(70vh,480px)}}
 #mapa{width:min(210px,100%);height:min(400px,70vh)}
 article{width:min(92%,720px)}
 .compass-container{width:min(250px,80vw)!important;height:auto!important;aspect-ratio:1}
