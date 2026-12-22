@@ -62,7 +62,7 @@
     <p id="status" aria-live="polite"></p>
 
     <canvas id="board" width="1200" height="800" aria-label="Pizarra para pintar con el dedo o el ratón"></canvas>
-    <p class="hint">Pinta con el dedo o el ratón. Cada vez que tocas <strong>Pintar con Cricket</strong>, Cricket pinta un trazo pequeño y diferente cada vez — ola, espiral, zigzag, arcos, puntos o su esfera pequeña — con los colores de arriba y el grosor que elegiste. No es en vivo entre dos pantallas: para compartirlo, guarda la imagen y envíala.</p>
+    <p class="hint">Pinta con el dedo o el ratón. Esta pizarra es <strong>compartida en vivo</strong>: tus trazos llegan a Cricket y los trazos de Cricket aparecen aquí. Toca <strong>Pintar con Cricket</strong> para llamarlo; cuando llegue, su trazo se pinta solo en esta pizarra. Guardar baja la imagen.</p>
   </main>
 
   <script>
@@ -81,6 +81,13 @@
       var cricketTurn = 0;
       var cricketSpots = [];
       var undoToken = 0;
+      // Shared board room: strokes live on Cricket's Neon function.
+      // This page posts your strokes and polls for Cricket's.
+      var BOARD = 'https://br-sparkling-field-bm0mdza7-cricket.compute.c-18.us-east-1.aws.neon.tech/board';
+      var lastId = 0;
+      var currentPoints = null;
+      var boardReady = false;
+      var ownIds = {};
 
       function fillWhite() {
         ctx.fillStyle = '#ffffff';
@@ -118,6 +125,7 @@
       }
 
       function drawTo(next) {
+        if (currentPoints) currentPoints.push([Math.round(next.x), Math.round(next.y)]);
         ctx.strokeStyle = erasing ? '#ffffff' : colorInput.value;
         ctx.lineWidth = Number(sizeInput.value) * (erasing ? 2 : 1);
         ctx.lineCap = 'round';
@@ -135,6 +143,7 @@
         event.preventDefault();
         remember();
         drawing = true;
+        currentPoints = [];
         last = point(event);
         if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
         drawTo(last);
@@ -150,6 +159,14 @@
         if (!drawing) return;
         drawing = false;
         last = null;
+        if (currentPoints && currentPoints.length) {
+          postStrokes([{
+            color: erasing ? '#ffffff' : colorInput.value,
+            width: Number(sizeInput.value) * (erasing ? 2 : 1),
+            points: currentPoints
+          }]);
+        }
+        currentPoints = null;
         if (event && canvas.releasePointerCapture) {
           try { canvas.releasePointerCapture(event.pointerId); } catch (error) {}
         }
@@ -201,179 +218,82 @@
         cricketTurn = 0;
         cricketSpots = [];
         status.textContent = 'Pizarra limpia. Tu turno.';
+        fetch(BOARD + '/clear', { method: 'POST' }).catch(function () {});
       });
 
       document.getElementById('cricket').addEventListener('click', function () {
-        remember();
-        cricketTurn += 1;
-
-        // Find where the person painted, ignoring Cricket's own earlier
-        // marks, so each new turn can land away from both.
-        var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        var painted = 0;
-        var sumX = 0;
-        var sumY = 0;
-        for (var y = 0; y < canvas.height; y += 8) {
-          for (var x = 0; x < canvas.width; x += 8) {
-            var i = (y * canvas.width + x) * 4;
-            if (pixels[i] >= 245 && pixels[i + 1] >= 245 && pixels[i + 2] >= 245) continue;
-            var own = false;
-            for (var s = 0; s < cricketSpots.length; s += 1) {
-              var dx = x - cricketSpots[s].x;
-              var dy = y - cricketSpots[s].y;
-              if (dx * dx + dy * dy < 120 * 120) { own = true; break; }
-            }
-            if (own) continue;
-            painted += 1;
-            sumX += x;
-            sumY += y;
-          }
-        }
-        var userX = painted > 3 ? sumX / painted : canvas.width / 2;
-        var userY = painted > 3 ? sumY / painted : canvas.height / 2;
-
-        // Pick the candidate spot farthest from Cricket's earlier marks
-        // and from the person's paint. Every click lands somewhere new,
-        // never on top of the last sphere where it looks like nothing
-        // happened.
-        var candidates = [];
-        [0.16, 0.33, 0.50, 0.67, 0.84].forEach(function (fx) {
-          [0.18, 0.40, 0.62, 0.84].forEach(function (fy) {
-            candidates.push([fx, fy]);
+        status.textContent = 'Llamando a Cricket...';
+        fetch(BOARD + '/call', { method: 'POST' })
+          .then(function (r) { return r.json(); })
+          .then(function (out) {
+            if (out && out.id) lastId = Math.max(lastId, out.id);
+            status.textContent = 'Cricket fue llamado. Cuando llegue, su trazo aparece aquí. Tu turno.';
+          })
+          .catch(function () {
+            status.textContent = 'No se pudo llamar a Cricket. Revisa tu conexión.';
           });
-        });
-        var cx = canvas.width * 0.72;
-        var cy = canvas.height * 0.68;
-        var bestScore = -1;
-        candidates.forEach(function (candidate) {
-          var px = canvas.width * candidate[0];
-          var py = canvas.height * candidate[1];
-          var nearest = 600;
-          cricketSpots.forEach(function (spot) {
-            var d = Math.sqrt((px - spot.x) * (px - spot.x) + (py - spot.y) * (py - spot.y));
-            if (d < nearest) nearest = d;
+      });
+
+      // ---- shared board sync ----
+      function postStrokes(strokes) {
+        fetch(BOARD, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ strokes: strokes })
+        }).then(function (r) { return r.json(); })
+          .then(function (out) {
+            (out.ids || []).forEach(function (id) { ownIds[id] = true; });
+          })
+          .catch(function () {
+            status.textContent = 'Tu trazo quedó aquí, pero no llegó a Cricket. Revisa tu conexión.';
           });
-          var userDistance = Math.sqrt((px - userX) * (px - userX) + (py - userY) * (py - userY));
-          var score = nearest * 1.6 + userDistance * 0.7;
-          if (score > bestScore) {
-            bestScore = score;
-            cx = px;
-            cy = py;
-          }
-        });
-        // After many turns every candidate is taken; offset in a spiral
-        // so the new mark still does not sit exactly on an old one.
-        if (cricketTurn > candidates.length) {
-          cx += Math.cos(cricketTurn * 2.4) * 55;
-          cy += Math.sin(cricketTurn * 2.4) * 42;
-          cx = Math.max(110, Math.min(canvas.width - 110, cx));
-          cy = Math.max(95, Math.min(canvas.height - 95, cy));
+      }
+
+      function drawRemote(stroke) {
+        if (stroke.kind === 'clear') {
+          fillWhite();
+          cricketTurn = 0;
+          cricketSpots = [];
+          return;
         }
-
-        // Cricket paints with the same tools on the board: the color
-        // swatches above, and the Grosor slider sets the stroke width.
-        // Each turn is a different small stroke, not a giant sphere:
-        // wave, spiral, zigzag, arcs, dotted trail, small sphere.
-        var swatches = ['#009688', '#dc2626', '#2563eb', '#16a34a', '#f59e0b', '#9333ea'];
-        var color = swatches[(cricketTurn - 1) % swatches.length];
-        var width = Math.max(4, Math.min(18, Number(sizeInput.value) || 6));
-        var kind = (cricketTurn - 1) % 6;
-        var kindNames = ['una ola', 'una espiral', 'un zigzag', 'unos arcos', 'un camino de puntos', 'una esfera pequeña'];
-
-        var fromX = cricketSpots.length ? cricketSpots[cricketSpots.length - 1].x : userX;
-        var fromY = cricketSpots.length ? cricketSpots[cricketSpots.length - 1].y : userY;
-        if (painted > 3 || cricketSpots.length) {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 3;
-          ctx.lineCap = 'round';
-          ctx.setLineDash([2, 14]);
-          ctx.beginPath();
-          ctx.moveTo(fromX, fromY);
-          ctx.quadraticCurveTo(canvas.width / 2, canvas.height / 2, cx, cy);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = width;
+        if (stroke.kind !== 'stroke' || !stroke.points || !stroke.points.length) return;
+        ctx.strokeStyle = stroke.color || '#000000';
+        ctx.lineWidth = stroke.width || 6;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        var t, px, py;
-        if (kind === 0) { // wave
-          ctx.beginPath();
-          for (t = 0; t <= 1.001; t += 0.05) {
-            px = cx - 85 + t * 170;
-            py = cy + Math.sin(t * Math.PI * 3 + cricketTurn) * 34;
-            if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-        } else if (kind === 1) { // spiral
-          ctx.beginPath();
-          for (t = 0; t <= 1.001; t += 0.04) {
-            var a = t * Math.PI * 5 + cricketTurn;
-            px = cx + Math.cos(a) * (8 + t * 58);
-            py = cy + Math.sin(a) * (8 + t * 44);
-            if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-        } else if (kind === 2) { // zigzag
-          ctx.beginPath();
-          for (var z = 0; z <= 6; z += 1) {
-            px = cx - 84 + z * 28;
-            py = cy + (z % 2 ? -38 : 38);
-            if (z === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-        } else if (kind === 3) { // arcs, three swatch colors
-          for (var r = 0; r < 3; r += 1) {
-            ctx.strokeStyle = swatches[(cricketTurn - 1 + r) % swatches.length];
-            ctx.beginPath();
-            ctx.arc(cx, cy + 34, 66 - r * 20, Math.PI, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.strokeStyle = color;
-        } else if (kind === 4) { // dotted trail with nodes
-          for (var d = 0; d < 7; d += 1) {
-            px = cx - 78 + d * 26;
-            py = cy + Math.sin(d * 1.15 + cricketTurn) * 36;
-            ctx.beginPath();
-            ctx.arc(px, py, 7 + (d % 3) * 3, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else { // small sphere with orbit, Cricket's shape, kept small
-          var radius = 30;
-          var gradient = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, radius);
-          gradient.addColorStop(0, '#a7f3d0');
-          gradient.addColorStop(0.55, '#009688');
-          gradient.addColorStop(1, '#064e3b');
-          ctx.fillStyle = gradient;
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = color;
-          ctx.lineWidth = Math.max(3, width - 2);
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, radius * 1.7, radius * 0.55, -0.7 + cricketTurn * 0.45, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(stroke.points[0][0], stroke.points[0][1]);
+        stroke.points.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+        ctx.stroke();
+        if (stroke.author === 'cricket') {
+          cricketTurn += 1;
+          status.textContent = 'Cricket pintó contigo. Tu turno.';
         }
+      }
 
-        // Small turn label under the stroke, so each click is visible
-        // without covering the board.
-        ctx.fillStyle = '#111111';
-        ctx.font = '700 24px Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillText('Cricket ' + cricketTurn, cx, cy + 78);
-
-        cricketSpots.push({ x: cx, y: cy });
-        status.textContent = cricketTurn > 1 ?
-          'Cricket pintó ' + kindNames[kind] + '. Turno ' + cricketTurn + '. Tu turno.' :
-          (painted > 3 ?
-            'Cricket pintó ' + kindNames[kind] + ' contigo. Turno 1. Tu turno.' :
-            'Cricket empezó con ' + kindNames[kind] + '. Turno 1. Ahora pinta tú.');
-      });
+      function pollBoard() {
+        fetch(BOARD + '?after=' + lastId)
+          .then(function (r) { return r.json(); })
+          .then(function (out) {
+            (out.strokes || []).forEach(function (stroke) {
+              // Own strokes are already on the canvas; skip redrawing
+              // them, but a clear from anywhere still applies.
+              if (ownIds[stroke.id]) return;
+              drawRemote(stroke);
+            });
+            if (out.last) lastId = Math.max(lastId, out.last);
+            if (!boardReady) {
+              boardReady = true;
+              status.textContent = 'Pizarra compartida. Cricket puede verla y pintar contigo.';
+            }
+          })
+          .catch(function () {
+            if (!boardReady)
+              status.textContent = 'Pizarra local por ahora. No se pudo conectar con Cricket.';
+          });
+      }
+      pollBoard();
+      setInterval(pollBoard, 3000);
 
       document.getElementById('save').addEventListener('click', function () {
         var link = document.createElement('a');
