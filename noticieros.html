@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>Noticieros</title>
     <meta name="description" content="Noticieros: enlaces e información de servicios en México en misitioenmexico.">
    
@@ -402,7 +404,8 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
   function getJson(url){
     var ctl=("AbortController" in window)?new AbortController():null;
     var timer=ctl?setTimeout(function(){ctl.abort()},8000):null;
-    return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){
+    var opts={cache:"no-store"}; if(ctl)opts.signal=ctl.signal;
+    return fetch(url,opts).then(function(r){
       if(timer)clearTimeout(timer);
       if(!r.ok)throw new Error(r.status);
       return r.json();
@@ -410,21 +413,36 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
   }
   // Live market, free, no key, CORS open. Direct pairs where the market has them.
   var liveSyms=["USDTMXN","EURUSDT","GBPUSDT","AUDUSDT","USDTTRY","USDTARS","USDTCOP","USDTPLN","USDTCZK","USDTZAR","USDTAED","USDTTHB","USDTIDR","USDTRUB","USDTUAH"];
+  var pollBusy=false, retryTimer=null;
+  function liveDone(usd,per){
+    prevUsd=liveUsd; liveUsd=usd; livePer=per;
+    liveAt=new Date().toLocaleTimeString("es-MX",{hour12:false});
+    render();
+  }
   function pollLive(){
+    if(pollBusy)return; pollBusy=true;
     getJson("https://data-api.binance.vision/api/v3/ticker/price?symbols="+encodeURIComponent(JSON.stringify(liveSyms)))
     .then(function(list){
       var m={}; list.forEach(function(x){m[x.symbol]=parseFloat(x.price)});
       if(!m.USDTMXN)throw new Error("no usdmxn");
-      prevUsd=liveUsd; liveUsd=m.USDTMXN;
-      livePer={USD:m.USDTMXN};
-      ["EUR","GBP","AUD"].forEach(function(c){if(m[c+"USDT"])livePer[c]=m[c+"USDT"]*m.USDTMXN});
-      ["TRY","ARS","COP","PLN","CZK","ZAR","AED","THB","IDR","RUB","UAH"].forEach(function(c){if(m["USDT"+c])livePer[c]=m.USDTMXN/m["USDT"+c]});
-      var d=new Date();
-      liveAt=d.toLocaleTimeString("es-MX",{hour12:false});
-      render();
+      var per={USD:m.USDTMXN};
+      ["EUR","GBP","AUD"].forEach(function(c){if(m[c+"USDT"])per[c]=m[c+"USDT"]*m.USDTMXN});
+      ["TRY","ARS","COP","PLN","CZK","ZAR","AED","THB","IDR","RUB","UAH"].forEach(function(c){if(m["USDT"+c])per[c]=m.USDTMXN/m["USDT"+c]});
+      liveDone(m.USDTMXN,per);
     }).catch(function(){
-      if(!liveAt)document.getElementById("usdMxnLive").textContent="Sin conexión en vivo por ahora; se muestra la referencia diaria.";
-    });
+      // Second live source if the first is blocked on the phone. No refresh needed.
+      return getJson("https://api.coinbase.com/v2/exchange-rates?currency=USD").then(function(d){
+        var r=d&&d.data&&d.data.rates, mxn=r?parseFloat(r.MXN):NaN;
+        if(!mxn||!isFinite(mxn))throw new Error("no coinbase mxn");
+        var per={USD:mxn};
+        order.forEach(function(c){var v=parseFloat(r[c]); if(c!=="USD"&&v&&isFinite(v))per[c]=mxn/v});
+        liveDone(mxn,per);
+      });
+    }).catch(function(){
+      document.getElementById("usdMxnLive").textContent="Sin conexión en vivo por ahora; se reintenta solo, sin recargar.";
+      if(retryTimer)clearTimeout(retryTimer);
+      retryTimer=setTimeout(pollLive,3000);
+    }).then(function(){pollBusy=false});
   }
   getJson("https://open.er-api.com/v6/latest/USD")
    .then(function(d){daily=d.rates;dailyDate=(d.time_last_update_utc||"").slice(5,16);dailySource="ExchangeRate-API";render()})
@@ -433,10 +451,13 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
        daily=d.rates;dailyDate=d.date;dailySource="Banco Central Europeo, vía Frankfurter";render();
      });
    })
-   .catch(function(){ if(!liveUsd){document.getElementById("usdMxn").textContent="1 USD = — MXN";document.getElementById("usdMxnFecha").textContent="No se pudo cargar el tipo de cambio. Revisa tu conexión y recarga la página.";} });
+   .catch(function(){ if(!liveUsd){document.getElementById("usdMxn").textContent="1 USD = — MXN";document.getElementById("usdMxnFecha").textContent="No se pudo cargar el tipo de cambio. Se reintenta solo, sin recargar.";} });
   pollLive();
   setInterval(pollLive,10000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)pollLive()});
+  window.addEventListener("pageshow",pollLive);
+  window.addEventListener("focus",pollLive);
+  window.addEventListener("online",pollLive);
   var end=new Date(), start=new Date(Date.now()-30*864e5);
   function iso(d){return d.toISOString().slice(0,10)}
   getJson("https://api.frankfurter.dev/v1/"+iso(start)+".."+iso(end)+"?base=USD&symbols=MXN")
@@ -462,6 +483,11 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 </script>
 
 
+
+
+<h3>Resumen técnico (Investing.com)</h3>
+<p style="margin:4px 0">Widget de antes, como estaba. El dólar a peso en vivo está arriba.</p>
+<iframe title="Resumen técnico Investing.com" loading="lazy" src="https://ssltsw.investing.com?lang=49&amp;forex=39,101,1778,1901,1,2,3&amp;commodities=8830,8836,8831,8832,8851,8918,8849&amp;indices=166,174,172,27,178,179,170&amp;stocks=345,346,347,348,349,350,352&amp;tabs=1,2,3,4" width="317" height="467" style="max-width:100%"></iframe><div class="poweredBy" style="font-family:arial,helvetica,sans-serif; direction:ltr;"><span style="font-size: 11px;color: #333333;text-decoration: none;">Cuadro de resumen técnico cortesía de <a href="https://mx.investing.com/" rel="nofollow" target="_blank" style="font-size: 11px;color: #06529D; font-weight: bold;" class="underline_link">Investing.com México</a></span></div>
 
 <h3>Mapa de tráfico de México</h3>
 <iframe title="Mapa de tráfico en vivo de México" src="https://embed.waze.com/es/iframe?zoom=5&amp;lat=23.6345&amp;lon=-102.5528&amp;ct=livemap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="width:100%;max-width:900px;height:clamp(300px,60vh,480px);border:0"></iframe>
@@ -493,6 +519,11 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 
 
 
+
+
+<h3>Monedas en vivo (Investing.com)</h3>
+<p style="margin:4px 0">Widget de antes, como estaba.</p>
+<iframe title="Monedas en vivo Investing.com" loading="lazy" src="https://mx.widgets.investing.com/live-currency-cross-rates?theme=lightTheme&amp;pairs=1,101,3,2,4,7,5,8,6,1495,1778,9788,9789,9790,9791,10512,9792,9793,9794,9795,9796,10508,9797,1945,9799,9800,9801,1948,9802,9803,9804,9805,9806,9807,79,9808,9809,9810,9811,9812,9813,9814,9815,9816,9817,9818,10510,9819,9820,9821,10504,9822,9823,9824,9825,9826,9827,9828,9829,9830,9831,10506,9832,9833,9834,9835,1951,9906,2124,39" width="100%" height="600" frameborder="0" allowtransparency="true" marginwidth="0" marginheight="0"></iframe><div class="poweredBy" style="font-family: Arial, Helvetica, sans-serif;">Cortesía de <a href="https://mx.investing.com?utm_source=WMT&amp;utm_medium=referral&amp;utm_campaign=LIVE_CURRENCY_X_RATES&amp;utm_content=Footer%20Link" target="_blank" rel="nofollow">Investing.com</a></div>
 
 <iframe id='IframeCicloseconomicos' src='https://www.inegi.org.mx/widgets/cicloseconomicos/index.html ' frameborder=0 width='100%' height='700' loading='lazy' title='Ciclos económicos INEGI' ></iframe>
 
