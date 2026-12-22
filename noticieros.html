@@ -347,6 +347,8 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 <p id="usdMxn" style="font-size:1.9rem;font-weight:bold;margin:8px 0">1 USD = … MXN</p>
 <p id="usdMxnFecha" style="margin:4px 0">Cargando tipo de cambio…</p>
 <canvas id="usdMxnChart" width="640" height="220" style="width:100%;max-width:640px;height:auto;background:#111;border:1px solid #444" aria-label="Gráfica USD MXN últimos 30 días"></canvas>
+<p id="usdMxnStats" style="margin:4px 0"></p>
+<p id="usdMxnConv" style="margin:4px 0"></p>
 <p style="margin:4px 0;font-size:.9rem">Últimos 30 días. <a href="https://www.banxico.org.mx/tipcamb/main.do?page=tip&amp;idioma=sp" target="_blank" rel="nofollow">Tipo de cambio en Banxico</a></p>
 <script>
 (function(){
@@ -360,6 +362,7 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
       if(isFinite(per)) rows+="<tr><td>"+names[c]+"</td><td>"+per.toFixed(c==="JPY"?4:2)+" MXN</td></tr>";
     });
     var t=document.getElementById("monedasMxn"); if(t&&rows) t.innerHTML=rows;
+    document.getElementById("usdMxnConv").textContent=[1,5,10,20,50,100].map(function(n){return n+" USD = "+(n*mxn).toFixed(2)+" MXN"}).join(" · ");
   }
   function getJson(url){
     var ctl=("AbortController" in window)?new AbortController():null;
@@ -397,6 +400,8 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
      });
      ctx.stroke();
+     var ch=vals[vals.length-1]-vals[0];
+     document.getElementById("usdMxnStats").textContent="30 días: mínimo "+min.toFixed(4)+" · máximo "+max.toFixed(4)+" · cambio "+(ch>=0?"+":"")+ch.toFixed(4)+" MXN";
      var last=vals[vals.length-1];
      ctx.fillStyle="#fff";ctx.fillText(last.toFixed(4),W-110,24);
    }).catch(function(){});
@@ -409,6 +414,12 @@ rssfeed_cache = "f2124378e6e5b917e6ca5b136260e5d7";
 <iframe title="Mapa de tráfico en vivo de México" src="https://embed.waze.com/es/iframe?zoom=5&amp;lat=23.6345&amp;lon=-102.5528&amp;ct=livemap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="width:100%;max-width:900px;height:clamp(300px,60vh,480px);border:0"></iframe>
 <p><span style="color:orange">●</span> tráfico lento&nbsp; <span style="color:red">●</span> tráfico pesado&nbsp; ·&nbsp; Acércate a tu ciudad o carretera para ver el tráfico y los avisos en vivo.</p>
 <p><a href="https://www.waze.com/es/live-map" target="_blank" rel="noopener noreferrer">Abrir el tráfico en vivo</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=M%C3%A9xico" target="_blank" rel="noopener noreferrer">Abrir el mapa de México</a></p>
+
+
+
+<h3>Resumen técnico en vivo (Investing.com)</h3>
+<p style="margin:4px 0">Pares principales, materias primas, índices y acciones. El dólar a peso (USD/MXN) está arriba.</p>
+<iframe title="Resumen técnico Investing.com" loading="lazy" src="https://ssltsw.investing.com?lang=49&amp;forex=39,1,2,3,4,5,6&amp;commodities=8830,8836,8831,8832,8851,8918,8849&amp;indices=166,174,172,27,178,179,170&amp;stocks=345,346,347,348,349,350,352&amp;tabs=1,2,3,4" width="317" height="467" style="max-width:100%"></iframe><div class="poweredBy" style="font-family:arial,helvetica,sans-serif; direction:ltr;"><span style="font-size: 11px;color: #333333;text-decoration: none;">Cuadro de resumen técnico cortesía de <a href="https://mx.investing.com/" rel="nofollow" target="_blank" style="font-size: 11px;color: #06529D; font-weight: bold;" class="underline_link">Investing.com México</a></span></div>
 
 
 
