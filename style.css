@@ -280,3 +280,8 @@ body>.mx-content:has(+.mx-sidebar){margin-left:0!important;padding-right:0}
 iframe{max-width:100%;border:0}
 img,video{max-width:100%;height:auto}
 .mx-container iframe{display:block;margin-inline:auto}
+
+/* State photo: remote Wikimedia image, responsive, credited */
+.mx-state-photo{margin:12px auto;max-width:640px;text-align:center}
+.mx-state-photo img{display:block;width:100%;height:auto;border-radius:8px}
+.mx-state-photo figcaption{font-size:.85rem;color:#555;margin-top:6px}
