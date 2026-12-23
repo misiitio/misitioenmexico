@@ -10,7 +10,7 @@ function loadMunicipiosData() {
   if (!first) return;
   municipiosDataLoading = true;
   var sc = document.createElement('script');
-  sc.src = './municipios-data/' + first.getAttribute('data-clave').slice(0, 2) + '.js?v=1';
+  sc.src = './municipios-data/' + first.getAttribute('data-clave').slice(0, 2) + '.js?v=20261223a';
   sc.onload = function () { search_estado(); };
   document.head.appendChild(sc);
 }

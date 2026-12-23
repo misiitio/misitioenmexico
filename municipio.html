@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="es-MX">
   <head>
-<link rel="stylesheet" href="./style.css">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="./style.css?v=20261223a">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="utf-8">
     <title>Municipio — misitioenmexico</title>
@@ -21,11 +24,11 @@
   <body>
 
 <div class="mx-teal">
-  <h1><a href="./index.html">misitioenmexico</a></h1>
+  <h1><a href="./index.html?v=20261223a">misitioenmexico</a></h1>
 </div>
 
 <div class="mx-container mx-muni">
-  <a class="mx-back" id="back-top" href="./index.html">← Regresar</a>
+  <a class="mx-back" id="back-top" href="./index.html?v=20261223a">← Regresar</a>
   <h2 id="nombre">Municipio</h2>
   <p class="estado" id="estado"></p>
   <p class="desc" id="descripcion">Cargando…</p>
@@ -36,7 +39,7 @@
   <input id="busca" type="text" placeholder="Busca un municipio o algo que destaque..">
   <div id="resultados"></div>
 
-  <a class="mx-back" id="back-bottom" href="./index.html">← Regresar</a>
+  <a class="mx-back" id="back-bottom" href="./index.html?v=20261223a">← Regresar</a>
 </div>
 
 <script>
@@ -48,7 +51,7 @@
   function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   if(!/^\d{5}$/.test(clave)){desc.textContent='Elige un municipio desde la lista de su estado.';return;}
   var sc=document.createElement('script');
-  sc.src='./municipios-data/'+clave.slice(0,2)+'.js?v=1';
+  sc.src='./municipios-data/'+clave.slice(0,2)+'.js?v=20261223a';
   sc.onload=function(){
     var m=(window.MUNICIPIOS||{})[clave];
     if(!m){desc.textContent='No se encontró ese municipio.';return;}
@@ -61,7 +64,7 @@
     datos.innerHTML='<strong>Clave INEGI:</strong> '+clave+(capital?'<br><strong>Cabecera:</strong> '+capital:'');
     fuente.innerHTML='Descripción corta elaborada con datos del <a href="https://www.inegi.org.mx/app/ageeml" target="_blank" rel="noopener">INEGI</a> y de <a href="'+source+'" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA), resumida para esta página.';
     ['back-top','back-bottom'].forEach(function(id){
-      var a=document.getElementById(id);a.href='./'+list;a.textContent='← Regresar a Municipios de '+state;
+      var a=document.getElementById(id);a.href='./'+list+'?v=20261223a';a.textContent='← Regresar a Municipios de '+state;
     });
     var busca=document.getElementById('busca'),res=document.getElementById('resultados');
     busca.addEventListener('input',function(){
@@ -73,7 +76,7 @@
         var it=window.MUNICIPIOS[k];
         if(norm(it[0]+' '+it[3]).indexOf(q)>-1){
           var a=document.createElement('a');a.className='resultado';
-          a.href='./municipio.html?clave='+k;a.textContent=it[0];
+          a.href='./municipio.html?clave='+k+'&v=20261223a';a.textContent=it[0];
           res.appendChild(a);shown++;
         }
       });
