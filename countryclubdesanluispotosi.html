@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="./style.css?v=20261224a">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <title>Country Club de San Luis Potosí | misitioenmexico</title>
+    <meta name="description" content="Country clubs y clubes campestres de San Luis Potosí, con ubicación de cada club, en misitioenmexico.">
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="mx-sidebar mx-light-grey mx-bar-block" style="width:25%">
+  <a href="./countryclubs.html?v=20261224a" class="mx-bar-item mx-button">&larr; Regresar</a>
+  <h3 class="mx-bar-item">Country Club de San Luis Potosí</h3>
+  <a href="./sanluispotosi.html?v=20261224a" class="mx-bar-item mx-button">San Luis Potosí</a>
+  <a href="./countryclubs.html?v=20261224a" class="mx-bar-item mx-button">Todos los estados</a>
+  </div>
+
+<!-- Page Content -->
+<div class="mx-content">
+
+<div class="mx-teal">
+  <h1><a href="./index.html?v=20261224a">misitioenmexico</a></h1>
+</div>
+
+<div class="mx-container">
+  <p><a href="./countryclubs.html?v=20261224a">&larr; Regresar a Country Club</a></p>
+  <h2>Country Club de San Luis Potosí</h2>
+<figure class="mx-state-photo">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg/500px-Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg/250px-Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg 250w, https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg/500px-Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg 500w, https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg/960px-Capilla_de_Guadalupe%2C_cementerio%2C_Real_de_Catorce.jpg 960w" sizes="(max-width: 700px) 100vw, 640px" alt="Foto de San Luis Potosí" loading="lazy" decoding="async">
+<figcaption>San Luis Potosí. Foto: Oscaraleman2018, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Capilla_de_Guadalupe,_cementerio,_Real_de_Catorce.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.</figcaption>
+</figure>
+  <p>4 country clubs en San Luis Potosí. Toca <b>ubicacion</b> para ver cada club en el mapa.</p>
+  <p><input type="search" id="buscar-club" placeholder="Buscar country club" style="width:100%;max-width:420px;padding:8px;font-size:16px" aria-label="Buscar country club"></p>
+<hr>
+  <div class="mx-centro"><h3>Club Campestre de San Luis</h3>
+    <p>San Luis Potosí, San Luis Potosí</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Club%20Campestre%20de%20San%20Luis%2C%20San%20Luis%20Potos%C3%AD%2C%20San%20Luis%20Potos%C3%AD%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Club de Golf Alquerías de Pozos</h3>
+    <p>Villa de Pozos, San Luis Potosí</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Club%20de%20Golf%20Alquer%C3%ADas%20de%20Pozos%2C%20Villa%20de%20Pozos%2C%20San%20Luis%20Potos%C3%AD%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Club de Golf Covadonga</h3>
+    <p>Ciudad Valles, San Luis Potosí</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Club%20de%20Golf%20Covadonga%2C%20Ciudad%20Valles%2C%20San%20Luis%20Potos%C3%AD%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>La Loma Club de Golf</h3>
+    <p>San Luis Potosí, San Luis Potosí</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=La%20Loma%20Club%20de%20Golf%2C%20San%20Luis%20Potos%C3%AD%2C%20San%20Luis%20Potos%C3%AD%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+<hr>
+  <p>Clubes campestres y de golf del estado. La ubicación abre Google Maps.</p>
+  <p><a href="./countryclubs.html?v=20261224a">&larr; Regresar a Country Club</a></p>
+</div>
+</div>
+<script>
+(function(){
+  var input=document.getElementById('buscar-club');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  input.addEventListener('input',function(){
+    var q=norm(input.value.trim());
+    document.querySelectorAll('.mx-centro').forEach(function(el){
+      el.style.display=(!q||norm(el.textContent).indexOf(q)>-1)?'':'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

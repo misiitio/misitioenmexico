@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="./style.css?v=20261224a">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <title>Country Club de Zacatecas | misitioenmexico</title>
+    <meta name="description" content="Country clubs y clubes campestres de Zacatecas, con ubicación de cada club, en misitioenmexico.">
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="mx-sidebar mx-light-grey mx-bar-block" style="width:25%">
+  <a href="./countryclubs.html?v=20261224a" class="mx-bar-item mx-button">&larr; Regresar</a>
+  <h3 class="mx-bar-item">Country Club de Zacatecas</h3>
+  <a href="./zacatecas.html?v=20261224a" class="mx-bar-item mx-button">Zacatecas</a>
+  <a href="./countryclubs.html?v=20261224a" class="mx-bar-item mx-button">Todos los estados</a>
+  </div>
+
+<!-- Page Content -->
+<div class="mx-content">
+
+<div class="mx-teal">
+  <h1><a href="./index.html?v=20261224a">misitioenmexico</a></h1>
+</div>
+
+<div class="mx-container">
+  <p><a href="./countryclubs.html?v=20261224a">&larr; Regresar a Country Club</a></p>
+  <h2>Country Club de Zacatecas</h2>
+<figure class="mx-state-photo">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Zacatecas_collage.jpg/500px-Zacatecas_collage.jpg" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Zacatecas_collage.jpg/250px-Zacatecas_collage.jpg 250w, https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Zacatecas_collage.jpg/500px-Zacatecas_collage.jpg 500w, https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Zacatecas_collage.jpg/960px-Zacatecas_collage.jpg 960w" sizes="(max-width: 700px) 100vw, 640px" alt="Foto de Zacatecas" loading="lazy" decoding="async">
+<figcaption>Zacatecas. Foto: Aurelio de Sandoval, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank" rel="noopener">CC0</a>, <a href="https://commons.wikimedia.org/wiki/File:Zacatecas_collage.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.</figcaption>
+</figure>
+  <p>5 country clubs en Zacatecas. Toca <b>ubicacion</b> para ver cada club en el mapa.</p>
+  <p><input type="search" id="buscar-club" placeholder="Buscar country club" style="width:100%;max-width:420px;padding:8px;font-size:16px" aria-label="Buscar country club"></p>
+<hr>
+  <div class="mx-centro"><h3>Club de Golf Zacatecas</h3>
+    <p>Guadalupe, Zacatecas</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Club%20de%20Golf%20Zacatecas%2C%20Guadalupe%2C%20Zacatecas%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Fresnillo Club de Golf</h3>
+    <p>Fresnillo, Zacatecas</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Fresnillo%20Club%20de%20Golf%2C%20Fresnillo%2C%20Zacatecas%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Club Campestre Macocozac</h3>
+    <p>Concepción del Oro, Zacatecas</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Club%20Campestre%20Macocozac%2C%20Concepci%C3%B3n%20del%20Oro%2C%20Zacatecas%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Club Campestre de Jerez</h3>
+    <p>Jerez de García Salinas, Zacatecas</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Club%20Campestre%20de%20Jerez%2C%20Jerez%20de%20Garc%C3%ADa%20Salinas%2C%20Zacatecas%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Campo de Golf Mina Francisco I. Madero</h3>
+    <p>Morelos, Zacatecas</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Campo%20de%20Golf%20Mina%20Francisco%20I.%20Madero%2C%20Morelos%2C%20Zacatecas%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+<hr>
+  <p>Clubes campestres y de golf del estado. La ubicación abre Google Maps.</p>
+  <p><a href="./countryclubs.html?v=20261224a">&larr; Regresar a Country Club</a></p>
+</div>
+</div>
+<script>
+(function(){
+  var input=document.getElementById('buscar-club');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  input.addEventListener('input',function(){
+    var q=norm(input.value.trim());
+    document.querySelectorAll('.mx-centro').forEach(function(el){
+      el.style.display=(!q||norm(el.textContent).indexOf(q)>-1)?'':'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
