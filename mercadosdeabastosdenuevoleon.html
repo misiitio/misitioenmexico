@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="stylesheet" href="./style.css?v=20261225a">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <title>Mercados de Abastos de Nuevo León | misitioenmexico</title>
+    <meta name="description" content="Mercados de abastos y mercados mayoristas de Nuevo León, con ubicación de cada mercado, en misitioenmexico.">
+<style>
+.mx-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.mx-tab{padding:10px 14px;font-size:16px;cursor:pointer;border:1px solid #009688;background:#fff;color:#00695c;border-radius:4px}
+.mx-tab[aria-selected="true"]{background:#009688;color:#fff;font-weight:bold}
+</style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="mx-sidebar mx-light-grey mx-bar-block" style="width:25%">
+  <a href="./nuevoleon.html?v=20261225a" class="mx-bar-item mx-button">&larr; Regresar</a>
+  <h3 class="mx-bar-item">Mercados de Abastos de Nuevo León</h3>
+  </div>
+
+<!-- Page Content -->
+<div class="mx-content">
+
+<div class="mx-teal">
+  <h1><a href="./index.html?v=20261225a">misitioenmexico</a></h1>
+</div>
+
+<div class="mx-container">
+  <h2>Mercados de Abastos de Nuevo León</h2>
+<figure class="mx-state-photo">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Skyline_de_Monterrey.jpg/500px-Skyline_de_Monterrey.jpg" srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Skyline_de_Monterrey.jpg/250px-Skyline_de_Monterrey.jpg 250w, https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Skyline_de_Monterrey.jpg/500px-Skyline_de_Monterrey.jpg 500w, https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Skyline_de_Monterrey.jpg/960px-Skyline_de_Monterrey.jpg 960w" sizes="(max-width: 700px) 100vw, 640px" alt="Foto de Nuevo León" loading="lazy" decoding="async">
+<figcaption>Nuevo León. Foto: Daniel Escobedo, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Skyline_de_Monterrey.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.</figcaption>
+</figure>
+  <p>3 mercados de abastos y 0 mercados mayoristas en Nuevo León. Toca <b>ubicacion</b> para ver cada mercado en el mapa.</p>
+  <p><input type="search" id="buscar-mercado" placeholder="Buscar mercado" style="width:100%;max-width:420px;padding:8px;font-size:16px" aria-label="Buscar mercado"></p>
+  <div class="mx-tabs" role="tablist" aria-label="Mercados">
+    <button type="button" class="mx-tab" role="tab" id="tab-abastos" aria-selected="true" aria-controls="panel-abastos">Mercados de Abastos (3)</button>
+    <button type="button" class="mx-tab" role="tab" id="tab-mayoristas" aria-selected="false" aria-controls="panel-mayoristas">Mercados Mayoristas (0)</button>
+  </div>
+<hr>
+  <section id="panel-abastos" role="tabpanel" aria-labelledby="tab-abastos">
+  <h3>Mercados de Abastos</h3>
+  <div class="mx-centro"><h3>Central de Abasto de Guadalupe</h3>
+    <p>Guadalupe, Nuevo León</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Central%20de%20Abasto%20de%20Guadalupe%2C%20Guadalupe%2C%20Nuevo%20Le%C3%B3n%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Mercado de Abasto &quot;Estrella&quot;</h3>
+    <p>San Nicolás de los Garza, Nuevo León</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Mercado%20de%20Abasto%20%22Estrella%22%2C%20San%20Nicol%C3%A1s%20de%20los%20Garza%2C%20Nuevo%20Le%C3%B3n%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  <div class="mx-centro"><h3>Mercado de Abasto de Santa Catarina</h3>
+    <p>Santa Catarina, Nuevo León</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Mercado%20de%20Abasto%20de%20Santa%20Catarina%2C%20Santa%20Catarina%2C%20Nuevo%20Le%C3%B3n%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">ubicacion</a></div>
+  </section>
+  <section id="panel-mayoristas" role="tabpanel" aria-labelledby="tab-mayoristas" hidden>
+  <h3>Mercados Mayoristas</h3>
+  <p>No se encontró registrado en este estado.</p>
+  </section>
+<hr>
+  <p>Mercados de abastos y mercados mayoristas del estado. La ubicación abre Google Maps.</p>
+</div>
+</div>
+<script>
+(function(){
+  var tabs=[document.getElementById('tab-abastos'),document.getElementById('tab-mayoristas')];
+  var panels=[document.getElementById('panel-abastos'),document.getElementById('panel-mayoristas')];
+  function show(i){tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===i?'true':'false');panels[j].hidden=j!==i;});}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i);});});
+  if(location.hash==='#mayoristas')show(1);
+  var input=document.getElementById('buscar-mercado');
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  input.addEventListener('input',function(){
+    var q=norm(input.value.trim());
+    document.querySelectorAll('.mx-centro').forEach(function(el){
+      el.style.display=(!q||norm(el.textContent).indexOf(q)>-1)?'':'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
