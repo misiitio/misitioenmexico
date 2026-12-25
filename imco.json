@@ -1,0 +1,465 @@
+{
+ "edition": 2026,
+ "published": "21 de septiembre de 2026",
+ "source": "IMCO, Índice de Competitividad Estatal 2026",
+ "sourceUrl": "https://imco.org.mx/indice-de-competitividad-estatal-2026/",
+ "note": "Archivo de datos actualizable: al salir una nueva edición del ICE, edita este archivo y el widget de cada estado se actualiza solo, sin recargar. positions = lugar 1-32 en cada subíndice; null = posición aún no localizada en fuentes abiertas.",
+ "subindices": [
+  "Innovación y Economía",
+  "Infraestructura",
+  "Mercado de trabajo",
+  "Sociedad y Medio ambiente",
+  "Derecho",
+  "Sistema político y Gobiernos"
+ ],
+ "states": {
+  "ciudaddemexico": {
+   "name": "Ciudad de México",
+   "rank": 1,
+   "level": "Muy alta",
+   "change": 0,
+   "positions": [
+    1,
+    1,
+    2,
+    1,
+    28,
+    5
+   ]
+  },
+  "queretaro": {
+   "name": "Querétaro",
+   "rank": 2,
+   "level": "Muy alta",
+   "change": 4,
+   "positions": [
+    7,
+    2,
+    9,
+    10,
+    8,
+    1
+   ]
+  },
+  "nuevoleon": {
+   "name": "Nuevo León",
+   "rank": 3,
+   "level": "Alta",
+   "change": 0,
+   "positions": [
+    2,
+    3,
+    14,
+    7,
+    5,
+    17
+   ]
+  },
+  "coahuiladezaragoza": {
+   "name": "Coahuila de Zaragoza",
+   "rank": 4,
+   "level": "Alta",
+   "change": 3,
+   "positions": [
+    5,
+    14,
+    16,
+    5,
+    2,
+    13
+   ]
+  },
+  "bajacaliforniasur": {
+   "name": "Baja California Sur",
+   "rank": 5,
+   "level": "Alta",
+   "change": -3,
+   "positions": [
+    6,
+    7,
+    1,
+    2,
+    10,
+    23
+   ]
+  },
+  "jalisco": {
+   "name": "Jalisco",
+   "rank": 6,
+   "level": "Media alta",
+   "change": -2,
+   "positions": [
+    3,
+    5,
+    3,
+    13,
+    15,
+    16
+   ]
+  },
+  "yucatan": {
+   "name": "Yucatán",
+   "rank": 7,
+   "level": "Media alta",
+   "change": 3,
+   "positions": [
+    17,
+    17,
+    23,
+    17,
+    1,
+    2
+   ]
+  },
+  "aguascalientes": {
+   "name": "Aguascalientes",
+   "rank": 8,
+   "level": "Media alta",
+   "change": -3,
+   "positions": [
+    11,
+    9,
+    13,
+    6,
+    7,
+    12
+   ]
+  },
+  "quintanaroo": {
+   "name": "Quintana Roo",
+   "rank": 9,
+   "level": "Media alta",
+   "change": 12,
+   "positions": [
+    8,
+    4,
+    15,
+    19,
+    18,
+    18
+   ]
+  },
+  "sanluispotosi": {
+   "name": "San Luis Potosí",
+   "rank": 10,
+   "level": "Media alta",
+   "change": 2,
+   "positions": [
+    10,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "tamaulipas": {
+   "name": "Tamaulipas",
+   "rank": 11,
+   "level": "Media alta",
+   "change": 4,
+   "positions": [
+    13,
+    12,
+    13,
+    16,
+    14,
+    15
+   ]
+  },
+  "sonora": {
+   "name": "Sonora",
+   "rank": 12,
+   "level": "Media alta",
+   "change": -3,
+   "positions": [
+    12,
+    15,
+    5,
+    4,
+    12,
+    30
+   ]
+  },
+  "campeche": {
+   "name": "Campeche",
+   "rank": 13,
+   "level": "Media alta",
+   "change": 6,
+   "positions": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "nayarit": {
+   "name": "Nayarit",
+   "rank": 14,
+   "level": "Media alta",
+   "change": 8,
+   "positions": [
+    26,
+    24,
+    10,
+    14,
+    3,
+    26
+   ]
+  },
+  "chihuahua": {
+   "name": "Chihuahua",
+   "rank": 15,
+   "level": "Media alta",
+   "change": -7,
+   "positions": [
+    4,
+    18,
+    6,
+    12,
+    20,
+    25
+   ]
+  },
+  "guanajuato": {
+   "name": "Guanajuato",
+   "rank": 16,
+   "level": "Media alta",
+   "change": -3,
+   "positions": [
+    14,
+    23,
+    18,
+    18,
+    24,
+    7
+   ]
+  },
+  "bajacalifornia": {
+   "name": "Baja California",
+   "rank": 17,
+   "level": "Media baja",
+   "change": -6,
+   "positions": [
+    9,
+    8,
+    4,
+    8,
+    30,
+    31
+   ]
+  },
+  "tlaxcala": {
+   "name": "Tlaxcala",
+   "rank": 18,
+   "level": "Media baja",
+   "change": -1,
+   "positions": [
+    30,
+    20,
+    20,
+    30,
+    13,
+    3
+   ]
+  },
+  "estadodemexico": {
+   "name": "Estado de México",
+   "rank": 19,
+   "level": "Media baja",
+   "change": 4,
+   "positions": [
+    15,
+    6,
+    19,
+    23,
+    25,
+    20
+   ]
+  },
+  "colima": {
+   "name": "Colima",
+   "rank": 20,
+   "level": "Media baja",
+   "change": -2,
+   "positions": [
+    23,
+    25,
+    8,
+    null,
+    null,
+    null
+   ]
+  },
+  "estadodehidalgo": {
+   "name": "Hidalgo",
+   "rank": 21,
+   "level": "Media baja",
+   "change": -7,
+   "positions": [
+    20,
+    28,
+    30,
+    15,
+    11,
+    11
+   ]
+  },
+  "durango": {
+   "name": "Durango",
+   "rank": 22,
+   "level": "Media baja",
+   "change": -2,
+   "positions": [
+    22,
+    30,
+    17,
+    11,
+    6,
+    28
+   ]
+  },
+  "sinaloa": {
+   "name": "Sinaloa",
+   "rank": 23,
+   "level": "Media baja",
+   "change": -7,
+   "positions": [
+    27,
+    11,
+    7,
+    9,
+    26,
+    27
+   ]
+  },
+  "tabasco": {
+   "name": "Tabasco",
+   "rank": 24,
+   "level": "Media baja",
+   "change": 1,
+   "positions": [
+    null,
+    null,
+    32,
+    null,
+    null,
+    null
+   ]
+  },
+  "veracruz": {
+   "name": "Veracruz",
+   "rank": 25,
+   "level": "Media baja",
+   "change": 1,
+   "positions": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "puebla": {
+   "name": "Puebla",
+   "rank": 26,
+   "level": "Media baja",
+   "change": -2,
+   "positions": [
+    16,
+    19,
+    25,
+    29,
+    31,
+    6
+   ]
+  },
+  "chiapas": {
+   "name": "Chiapas",
+   "rank": 27,
+   "level": "Media baja",
+   "change": 5,
+   "positions": [
+    31,
+    32,
+    31,
+    32,
+    9,
+    4
+   ]
+  },
+  "zacatecas": {
+   "name": "Zacatecas",
+   "rank": 28,
+   "level": "Baja",
+   "change": 0,
+   "positions": [
+    28,
+    21,
+    26,
+    26,
+    17,
+    29
+   ]
+  },
+  "morelos": {
+   "name": "Morelos",
+   "rank": 29,
+   "level": "Baja",
+   "change": -2,
+   "positions": [
+    29,
+    22,
+    22,
+    24,
+    32,
+    22
+   ]
+  },
+  "michoacan": {
+   "name": "Michoacán",
+   "rank": 30,
+   "level": "Baja",
+   "change": -1,
+   "positions": [
+    18,
+    26,
+    20,
+    28,
+    21,
+    32
+   ]
+  },
+  "oaxaca": {
+   "name": "Oaxaca",
+   "rank": 31,
+   "level": "Muy baja",
+   "change": -1,
+   "positions": [
+    19,
+    31,
+    28,
+    31,
+    22,
+    24
+   ]
+  },
+  "guerrero": {
+   "name": "Guerrero",
+   "rank": 32,
+   "level": "Muy baja",
+   "change": -1,
+   "positions": [
+    32,
+    29,
+    24,
+    25,
+    29,
+    19
+   ]
+  }
+ }
+}

@@ -292,3 +292,16 @@ nav.mx-estados h2{color:white!important;margin:0 0 8px!important}
 nav.mx-estados ul{display:block!important;grid-template-columns:1fr!important;columns:1!important;list-style:none!important;margin:0!important;padding:0!important}
 nav.mx-estados li{display:block!important;width:100%!important}
 nav.mx-estados a{display:block!important;width:100%!important;color:white!important;text-decoration:none!important;padding:10px 4px!important}
+
+/* Indicadores IMCO por estado: widget en vivo desde imco.json */
+.mx-imco{max-width:640px;margin:16px auto;padding:16px;border:2px solid #009688;border-radius:12px;background:#f4fbfb;color:#111;text-align:left}
+.mx-imco-title{margin:0 0 6px;font-size:1.25rem}
+.mx-imco-rank{margin:0 0 12px}
+.mx-imco-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.mx-imco-label{flex:0 0 38%;font-size:.92rem}
+.mx-imco-track{flex:1;height:14px;background:#d9e8e6;border-radius:7px;overflow:hidden}
+.mx-imco-bar{display:block;height:100%;background:#009688;border-radius:7px}
+.mx-imco-pos{flex:0 0 3em;font-weight:bold;text-align:right}
+.mx-imco-source{font-size:.82rem;color:#444;margin:12px 0 0}
+.mx-imco-error{margin:0;color:#444}
+@media (max-width:700px){.mx-imco-label{flex-basis:44%;font-size:.85rem}}
